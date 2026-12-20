@@ -41,6 +41,12 @@ interface CatatJualanDao {
     @Insert
     suspend fun insertProduct(product: ProductEntity)
 
+    @Update
+    suspend fun updateProduct(product: ProductEntity)
+
+    @Delete
+    suspend fun deleteProduct(product: ProductEntity)
+
     @Query("SELECT * FROM sales ORDER BY timestamp DESC, id DESC")
     fun observeSales(): Flow<List<SaleEntity>>
 
