@@ -46,32 +46,62 @@ object Cloud {
         awaitClose { reg.remove() }
     }
 
+    private fun ProductEntity.toMap() = mapOf(
+        "name" to name,
+        "category" to category,
+        "price" to price,
+        "isActive" to isActive,
+        "createdAt" to createdAt
+    )
+
+    private fun SaleEntity.toMap() = mapOf(
+        "productId" to productId,
+        "productName" to productName,
+        "category" to category,
+        "unitPrice" to unitPrice,
+        "quantity" to quantity,
+        "totalAmount" to totalAmount,
+        "dateLabel" to dateLabel,
+        "dayLabel" to dayLabel,
+        "timestamp" to timestamp
+    )
+
     fun addProduct(p: ProductEntity) {
-        products.document().set(
-            mapOf(
-                "name" to p.name,
-                "category" to p.category,
-                "price" to p.price,
-                "isActive" to p.isActive,
-                "createdAt" to p.createdAt
-            )
-        )
+        products.document().set(p.toMap())
+    }
+
+    fun updateProduct(p: ProductEntity) {
+        if (p.id.isBlank()) return
+        products.document(p.id).set(p.toMap())
+    }
+
+    fun deleteProduct(p: ProductEntity) {
+        if (p.id.isBlank()) return
+        products.document(p.id).delete()
+    }
+
+    /** Untuk tombol "Urungkan": menulis ulang dengan id lama. */
+    fun restoreProduct(p: ProductEntity) {
+        if (p.id.isBlank()) addProduct(p) else products.document(p.id).set(p.toMap())
     }
 
     fun addSale(s: SaleEntity) {
-        sales.document().set(
-            mapOf(
-                "productId" to s.productId,
-                "productName" to s.productName,
-                "category" to s.category,
-                "unitPrice" to s.unitPrice,
-                "quantity" to s.quantity,
-                "totalAmount" to s.totalAmount,
-                "dateLabel" to s.dateLabel,
-                "dayLabel" to s.dayLabel,
-                "timestamp" to s.timestamp
-            )
-        )
+        sales.document().set(s.toMap())
+    }
+
+    fun updateSale(s: SaleEntity) {
+        if (s.id.isBlank()) return
+        sales.document(s.id).set(s.toMap())
+    }
+
+    fun deleteSale(s: SaleEntity) {
+        if (s.id.isBlank()) return
+        sales.document(s.id).delete()
+    }
+
+    /** Untuk tombol "Urungkan": menulis ulang dengan id dan timestamp lama. */
+    fun restoreSale(s: SaleEntity) {
+        if (s.id.isBlank()) addSale(s) else sales.document(s.id).set(s.toMap())
     }
 
     fun saveStoreName(name: String) {

@@ -2,18 +2,17 @@ package com.example.catatjualan
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -21,21 +20,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.catatjualan.data.ProductEntity
 import com.example.catatjualan.data.SaleEntity
 import com.example.catatjualan.ui.*
-
-private val PurplePrimary = Color(0xFF5E35B1)
-private val PurpleSoftBg = Color(0xFFEDE7F6)
-private val ScreenBg = Color(0xFFF9F8FC)
+import com.example.catatjualan.ui.theme.*
+import kotlinx.coroutines.launch
 
 enum class AppTab(val label: String, val icon: ImageVector) {
     BERANDA("Beranda", Icons.Outlined.Home),
@@ -47,834 +43,395 @@ enum class AppTab(val label: String, val icon: ImageVector) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Header hijau berada di bawah status bar, jadi ikon status bar dibuat terang.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = PurplePrimary,
-                    onPrimary = Color.White,
-                    primaryContainer = PurpleSoftBg,
-                    onPrimaryContainer = PurplePrimary,
-                    background = ScreenBg,
-                    surface = Color.White
-                )
-            ) {
+            CatatJualanTheme {
                 CatatJualanApp()
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatatJualanApp(vm: CatatJualanViewModel = viewModel()) {
     val state by vm.uiState.collectAsState()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
     var currentTab by remember { mutableStateOf(AppTab.BERANDA) }
+    var showLaporan by remember { mutableStateOf(false) }
+
     var showRecordSaleSheet by remember { mutableStateOf(false) }
-    var showAddProductDialog by remember { mutableStateOf(false) }
+    var showAddProductSheet by remember { mutableStateOf(false) }
+
+    var actionProduct by remember { mutableStateOf<ProductEntity?>(null) }
+    var editingProduct by remember { mutableStateOf<ProductEntity?>(null) }
+    var deletingProduct by remember { mutableStateOf<ProductEntity?>(null) }
+
+    var actionSale by remember { mutableStateOf<SaleEntity?>(null) }
+    var editingSale by remember { mutableStateOf<SaleEntity?>(null) }
+    var deletingSale by remember { mutableStateOf<SaleEntity?>(null) }
+
+    val activeProducts = remember(state.products) {
+        state.products.filter { it.isActive }
+    }
+
+    val showInfo: (String) -> Unit = { message ->
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Short)
+        }
+    }
+
+    val showUndo: (String, () -> Unit) -> Unit = { message, onUndo ->
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = "Urungkan",
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onUndo()
+            }
+        }
+    }
+
+    val openRecordSale: () -> Unit = {
+        if (activeProducts.isNotEmpty()) {
+            showRecordSaleSheet = true
+        } else {
+            showInfo("Tambahkan atau aktifkan produk terlebih dahulu.")
+        }
+    }
+
+    BackHandler(enabled = showLaporan) {
+        showLaporan = false
+    }
+
+    val headerTitle = if (showLaporan) {
+        "Laporan"
+    } else {
+        when (currentTab) {
+            AppTab.BERANDA -> "CatatJualan"
+            AppTab.PENJUALAN -> "Penjualan"
+            AppTab.PRODUK -> "Produk & Harga"
+            AppTab.PENGATURAN -> "Pengaturan"
+        }
+    }
 
     Scaffold(
-        containerColor = ScreenBg,
+        containerColor = GreenPrimary,
         topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = ScreenBg),
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(PurplePrimary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Storefront,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = when (currentTab) {
-                                AppTab.BERANDA -> "CatatJualan"
-                                AppTab.PENJUALAN -> "Penjualan"
-                                AppTab.PRODUK -> "Produk & Harga"
-                                AppTab.PENGATURAN -> "Pengaturan"
-                            },
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 19.sp
-                        )
-                    }
-                },
-                actions = {
-                    val initial = state.storeName.firstOrNull()?.uppercase() ?: "R"
-                    Box(
-                        modifier = Modifier
-                            .padding(end = 16.dp)
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(PurpleSoftBg),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = initial,
-                            color = PurplePrimary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+            AppHeader(
+                title = headerTitle,
+                showBack = showLaporan,
+                onBack = { showLaporan = false },
+                storeInitial = state.storeName.trim().firstOrNull()?.uppercase() ?: "R",
+                onAvatarClick = {
+                    showLaporan = false
+                    currentTab = AppTab.PENGATURAN
                 }
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                AppTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = currentTab == tab,
-                        onClick = { currentTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label, fontSize = 11.sp) }
-                    )
+            if (!showLaporan) {
+                NavigationBar(containerColor = Color.White) {
+                    AppTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentTab == tab,
+                            onClick = { currentTab = tab },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label, fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = GreenDark,
+                                selectedTextColor = GreenDark,
+                                indicatorColor = GreenSoft,
+                                unselectedIconColor = TextSecondary,
+                                unselectedTextColor = TextSecondary
+                            )
+                        )
+                    }
                 }
+            }
+        },
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = RoundedCornerShape(14.dp),
+                    containerColor = Ink,
+                    contentColor = Color.White,
+                    actionColor = GreenMuted
+                )
             }
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (currentTab) {
-                AppTab.BERANDA -> BerandaScreen(
-                    storeName = state.storeName,
-                    sales = state.sales,
-                    onOpenRecordSale = { showRecordSaleSheet = true },
-                    onSeeAllSales = { currentTab = AppTab.PENJUALAN }
-                )
-                AppTab.PENJUALAN -> PenjualanScreen(
-                    sales = state.sales,
-                    onOpenRecordSale = { showRecordSaleSheet = true }
-                )
-                AppTab.PRODUK -> ProdukScreen(
-                    products = state.products,
-                    onOpenAddProduct = { showAddProductDialog = true }
-                )
-                AppTab.PENGATURAN -> PengaturanScreen(
-                    currentStoreName = state.storeName,
-                    onSaveStoreName = { vm.updateStoreName(it) }
-                )
-            }
-        }
-    }
-
-    if (showRecordSaleSheet && state.products.isNotEmpty()) {
-        ModalBottomSheet(
-            onDismissRequest = { showRecordSaleSheet = false },
-            containerColor = Color.White
-        ) {
-            CatatPenjualanSheet(
-                products = state.products,
-                onCancel = { showRecordSaleSheet = false },
-                onSave = { product, qty, date ->
-                    vm.recordSale(product, qty, date)
-                    showRecordSaleSheet = false
-                }
-            )
-        }
-    }
-
-    if (showAddProductDialog) {
-        TambahProdukDialog(
-            onDismiss = { showAddProductDialog = false },
-            onSave = { name, category, price ->
-                vm.addProduct(name, category, price)
-                showAddProductDialog = false
-            }
-        )
-    }
-}
-
-@Composable
-private fun BerandaScreen(
-    storeName: String,
-    sales: List<SaleEntity>,
-    onOpenRecordSale: () -> Unit,
-    onSeeAllSales: () -> Unit
-) {
-    val totalOmzet = sales.sumOf { it.totalAmount }
-    val totalTransaksi = sales.size
-    val totalProdukTerjual = sales.sumOf { it.quantity }
-    val latestSale = sales.firstOrNull()
-
-    val days = listOf("Sel", "Rab", "Kam", "Jum", "Sab", "Min", "Sen")
-    val totalsByDay = days.associateWith { day ->
-        sales.filter { it.dayLabel.equals(day, ignoreCase = true) }.sumOf { it.totalAmount }
-    }
-    val maxBar = (totalsByDay.values.maxOrNull() ?: 1_000_000L).coerceAtLeast(250_000L)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text("Halo, $storeName!", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("Ini ringkasan penjualan tokomu.", color = Color.Gray, fontSize = 14.sp)
-
-        Box(
+        Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFF7E57C2), Color(0xFF512DA8))
-                    )
+                .padding(innerPadding)
+                .fillMaxSize(),
+            color = ScreenBg,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        ) {
+            if (showLaporan) {
+                LaporanScreen(
+                    storeName = state.storeName,
+                    sales = state.sales
                 )
-                .padding(20.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccountBalanceWallet,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.size(18.dp)
+            } else {
+                when (currentTab) {
+                    AppTab.BERANDA -> BerandaScreen(
+                        storeName = state.storeName,
+                        sales = state.sales,
+                        onOpenRecordSale = openRecordSale,
+                        onSeeAllSales = { currentTab = AppTab.PENJUALAN }
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Total omzet · 7 hari",
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 13.sp
+                    AppTab.PENJUALAN -> PenjualanScreen(
+                        sales = state.sales,
+                        onOpenRecordSale = openRecordSale,
+                        onOpenLaporan = { showLaporan = true },
+                        onOpenActions = { actionSale = it }
                     )
-                }
-                Text(
-                    text = formatRupiah(totalOmzet),
-                    color = Color.White,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        color = Color.White.copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = "+52%",
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "vs. periode lalu",
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 12.sp
+                    AppTab.PRODUK -> ProdukScreen(
+                        products = state.products,
+                        onOpenAddProduct = { showAddProductSheet = true },
+                        onOpenActions = { actionProduct = it }
                     )
-                }
-                Button(
-                    onClick = onOpenRecordSale,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.White,
-                        contentColor = PurplePrimary
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.padding(top = 4.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Catat Penjualan", fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            MetricCard(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Outlined.ReceiptLong,
-                value = totalTransaksi.toString(),
-                label = "Transaksi"
-            )
-            MetricCard(
-                modifier = Modifier.weight(1f),
-                icon = Icons.Outlined.ShoppingBag,
-                value = totalProdukTerjual.toString(),
-                label = "Produk terjual"
-            )
-        }
-
-        Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            tonalElevation = 1.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text("Grafik Penjualan", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text("Omzet penjualan per hari", color = Color.Gray, fontSize = 12.sp)
-                    }
-                    Surface(
-                        color = PurpleSoftBg,
-                        shape = RoundedCornerShape(20.dp)
-                    ) {
-                        Text(
-                            text = "7 hari",
-                            color = PurplePrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    days.forEach { day ->
-                        val valDay = totalsByDay[day] ?: 0L
-                        val fraction = (valDay.toFloat() / maxBar.toFloat()).coerceIn(0.12f, 1f)
-                        val isHighlight = day == "Min"
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Bottom,
-                            modifier = Modifier.fillMaxHeight()
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .width(24.dp)
-                                    .fillMaxHeight(fraction * 0.82f)
-                                    .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                    .background(if (isHighlight) PurplePrimary else Color(0xFFD1C4E9))
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(day, fontSize = 11.sp, color = Color.Gray)
-                        }
-                    }
-                }
-            }
-        }
-
-        Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Penjualan Terbaru", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(
-                        text = "Lihat semua",
-                        color = PurplePrimary,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clickable { onSeeAllSales() }
+                    AppTab.PENGATURAN -> PengaturanScreen(
+                        currentStoreName = state.storeName,
+                        productCount = state.products.size,
+                        saleCount = state.sales.size,
+                        onSaveStoreName = { vm.updateStoreName(it) }
                     )
-                }
-                Spacer(Modifier.height(10.dp))
-                if (latestSale != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(latestSale.productName, fontWeight = FontWeight.Medium)
-                        Text(formatRupiah(latestSale.totalAmount), fontWeight = FontWeight.Bold)
-                    }
                 }
             }
         }
     }
-}
 
-@Composable
-private fun MetricCard(
-    modifier: Modifier = Modifier,
-    icon: ImageVector,
-    value: String,
-    label: String
-) {
-    Surface(
-        color = Color.White,
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(PurpleSoftBg),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = null, tint = PurplePrimary)
+    // ----- Penjualan -----
+
+    if (showRecordSaleSheet && activeProducts.isNotEmpty()) {
+        SaleFormSheet(
+            sale = null,
+            products = activeProducts,
+            onDismiss = { showRecordSaleSheet = false },
+            onSave = { product, qty, date ->
+                vm.recordSale(product, qty, date)
+                showRecordSaleSheet = false
+                showInfo("Penjualan dicatat.")
             }
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text(value, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                Text(label, color = Color.Gray, fontSize = 12.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PenjualanScreen(
-    sales: List<SaleEntity>,
-    onOpenRecordSale: () -> Unit
-) {
-    var query by remember { mutableStateOf("") }
-    val filtered = remember(sales, query) {
-        if (query.isBlank()) sales
-        else sales.filter { it.productName.contains(query, ignoreCase = true) }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Riwayat Transaksi", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Catat dan lihat transaksi tokomu.", color = Color.Gray, fontSize = 13.sp)
-
-        Button(
-            onClick = onOpenRecordSale,
-            colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text("Catat Penjualan")
-        }
-
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text("Cari transaksi berdasarkan produk", fontSize = 14.sp) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
         )
+    }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(filtered, key = { it.id }) { sale ->
-                Surface(
-                    color = Color.White,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(PurpleSoftBg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (sale.category == "Makanan") Icons.Outlined.BakeryDining else Icons.Outlined.LocalCafe,
-                                    contentDescription = null,
-                                    tint = PurplePrimary
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(sale.productName, fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    text = "${sale.dateLabel} · ${sale.quantity} unit",
-                                    color = Color.Gray,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                        Text(
-                            text = formatRupiah(sale.totalAmount),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                    }
+    val saleForActions = actionSale
+    if (saleForActions != null) {
+        ActionsSheet(
+            title = "Aksi Transaksi",
+            subtitle = "${saleForActions.productName} · ${saleForActions.dateLabel}",
+            actions = listOf(
+                SheetAction(label = "Edit transaksi", icon = Icons.Outlined.Edit) {
+                    editingSale = saleForActions
+                    actionSale = null
+                },
+                SheetAction(label = "Hapus transaksi", icon = Icons.Outlined.DeleteOutline, destructive = true) {
+                    deletingSale = saleForActions
+                    actionSale = null
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProdukScreen(
-    products: List<ProductEntity>,
-    onOpenAddProduct: () -> Unit
-) {
-    var query by remember { mutableStateOf("") }
-    val filtered = remember(products, query) {
-        if (query.isBlank()) products
-        else products.filter {
-            it.name.contains(query, ignoreCase = true) ||
-                it.category.contains(query, ignoreCase = true)
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Katalog Produk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Atur harga dan ketersediaan produk.", color = Color.Gray, fontSize = 13.sp)
-
-        Button(
-            onClick = onOpenAddProduct,
-            colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text("Tambah Produk")
-        }
-
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text("Cari nama atau kategori produk", fontSize = 14.sp) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
+            ),
+            onDismiss = { actionSale = null }
         )
+    }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(filtered, key = { it.id }) { item ->
-                Surface(
-                    color = Color.White,
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(PurpleSoftBg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (item.category == "Makanan") Icons.Outlined.BakeryDining else Icons.Outlined.LocalCafe,
-                                    contentDescription = null,
-                                    tint = PurplePrimary
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(item.name, fontWeight = FontWeight.SemiBold)
-                                val statusText = if (item.isActive) "Aktif" else "Nonaktif"
-                                Text("${item.category} · $statusText", color = Color.Gray, fontSize = 12.sp)
-                            }
-                        }
-                        Text(formatRupiah(item.price), fontWeight = FontWeight.Bold)
-                    }
-                }
+    val saleToEdit = editingSale
+    if (saleToEdit != null) {
+        SaleFormSheet(
+            sale = saleToEdit,
+            products = activeProducts,
+            onDismiss = { editingSale = null },
+            onSave = { product, qty, date ->
+                vm.updateSale(saleToEdit, product, qty, date)
+                editingSale = null
+                showInfo("Transaksi diperbarui.")
             }
-        }
+        )
+    }
+
+    val saleToDelete = deletingSale
+    if (saleToDelete != null) {
+        ConfirmDeleteSheet(
+            title = "Hapus transaksi?",
+            message = "Transaksi ini akan dihapus dari riwayat dan laporan penjualan.",
+            details = listOf(
+                DetailRow("Produk", saleToDelete.productName, categoryIcon(saleToDelete.category)),
+                DetailRow("Jumlah", "${saleToDelete.quantity} unit", Icons.Outlined.ShoppingBag),
+                DetailRow("Tanggal", saleToDelete.dateLabel, Icons.Outlined.CalendarMonth),
+                DetailRow("Total", formatRupiah(saleToDelete.totalAmount), Icons.Outlined.AccountBalanceWallet)
+            ),
+            onCancel = { deletingSale = null },
+            onConfirm = {
+                vm.deleteSale(saleToDelete)
+                deletingSale = null
+                showUndo("Transaksi dihapus.") { vm.restoreSale(saleToDelete) }
+            }
+        )
+    }
+
+    // ----- Produk -----
+
+    if (showAddProductSheet) {
+        ProductFormSheet(
+            product = null,
+            onDismiss = { showAddProductSheet = false },
+            onSave = { name, category, price, _ ->
+                vm.addProduct(name, category, price)
+                showAddProductSheet = false
+                showInfo("Produk ditambahkan.")
+            }
+        )
+    }
+
+    val productForActions = actionProduct
+    if (productForActions != null) {
+        ActionsSheet(
+            title = "Aksi Produk",
+            subtitle = productForActions.name,
+            actions = listOf(
+                SheetAction(label = "Edit detail", icon = Icons.Outlined.Edit) {
+                    editingProduct = productForActions
+                    actionProduct = null
+                },
+                SheetAction(
+                    label = if (productForActions.isActive) "Nonaktifkan produk" else "Aktifkan produk",
+                    icon = if (productForActions.isActive) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                ) {
+                    vm.updateProduct(
+                        productForActions,
+                        productForActions.name,
+                        productForActions.category,
+                        productForActions.price,
+                        !productForActions.isActive
+                    )
+                    actionProduct = null
+                    showInfo(
+                        if (productForActions.isActive) "Produk dinonaktifkan." else "Produk diaktifkan."
+                    )
+                },
+                SheetAction(label = "Hapus produk", icon = Icons.Outlined.DeleteOutline, destructive = true) {
+                    deletingProduct = productForActions
+                    actionProduct = null
+                }
+            ),
+            onDismiss = { actionProduct = null }
+        )
+    }
+
+    val productToEdit = editingProduct
+    if (productToEdit != null) {
+        ProductFormSheet(
+            product = productToEdit,
+            onDismiss = { editingProduct = null },
+            onSave = { name, category, price, isActive ->
+                vm.updateProduct(productToEdit, name, category, price, isActive)
+                editingProduct = null
+                showInfo("Produk diperbarui.")
+            }
+        )
+    }
+
+    val productToDelete = deletingProduct
+    if (productToDelete != null) {
+        ConfirmDeleteSheet(
+            title = "Hapus produk?",
+            message = "Produk akan dihapus dari katalog. Riwayat transaksi lama tetap aman tersimpan di laporan.",
+            details = listOf(
+                DetailRow("Produk", productToDelete.name, categoryIcon(productToDelete.category)),
+                DetailRow("Kategori", productToDelete.category, Icons.Outlined.Inventory2),
+                DetailRow("Harga", formatRupiah(productToDelete.price), Icons.Outlined.AccountBalanceWallet)
+            ),
+            onCancel = { deletingProduct = null },
+            onConfirm = {
+                vm.deleteProduct(productToDelete)
+                deletingProduct = null
+                showUndo("Produk dihapus.") { vm.restoreProduct(productToDelete) }
+            }
+        )
     }
 }
 
+/** Header hijau dengan logo toko, judul halaman, dan avatar (seperti header "My Wisdom"). */
 @Composable
-private fun PengaturanScreen(
-    currentStoreName: String,
-    onSaveStoreName: (String) -> Unit
+private fun AppHeader(
+    title: String,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    storeInitial: String,
+    onAvatarClick: () -> Unit
 ) {
-    var nameInput by remember(currentStoreName) { mutableStateOf(currentStoreName) }
-    var savedBanner by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text("Toko Saya", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Kelola profil toko dan informasi penyimpanan.", color = Color.Gray, fontSize = 13.sp)
-
-        Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text("Profil Toko", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Nama toko", fontSize = 13.sp, color = Color.DarkGray)
-                OutlinedTextField(
-                    value = nameInput,
-                    onValueChange = {
-                        nameInput = it
-                        savedBanner = false
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Button(
-                    onClick = {
-                        onSaveStoreName(nameInput)
-                        savedBanner = true
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.Check, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Simpan Pengaturan")
-                }
-                if (savedBanner) {
-                    Text("Nama toko diperbarui.", color = PurplePrimary, fontSize = 12.sp)
-                }
-            }
-        }
-
-        Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text("Penyimpanan", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Surface(
-                    color = PurpleSoftBg,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = null,
-                            tint = PurplePrimary,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "Produk dan transaksi tersimpan di cloud menggunakan Firebase Firestore, jadi tetap ada walau aplikasi dihapus.",
-                            color = PurplePrimary,
-                            fontSize = 13.sp
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CatatPenjualanSheet(
-    products: List<ProductEntity>,
-    onCancel: () -> Unit,
-    onSave: (ProductEntity, Int, String) -> Unit
-) {
-    var selectedProduct by remember { mutableStateOf(products.first()) }
-    var expanded by remember { mutableStateOf(false) }
-    var qtyText by remember { mutableStateOf("1") }
-    var dateText by remember { mutableStateOf("14 Des 2026") }
-
-    val qty = qtyText.toIntOrNull()?.coerceAtLeast(0) ?: 0
-    val total = selectedProduct.price * qty
-
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(GreenPrimary)
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp)
+            .height(60.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Catat Penjualan", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            IconButton(onClick = onCancel) {
-                Icon(Icons.Default.Close, contentDescription = "Tutup")
-            }
-        }
-
-        Text("Produk", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = !expanded }) {
-            OutlinedTextField(
-                value = "${selectedProduct.name} · ${formatRupiah(selectedProduct.price)}",
-                onValueChange = {},
-                readOnly = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth()
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                products.forEach { prod ->
-                    DropdownMenuItem(
-                        text = { Text("${prod.name} · ${formatRupiah(prod.price)}") },
-                        onClick = {
-                            selectedProduct = prod
-                            expanded = false
-                        }
+            if (showBack) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Kembali",
+                        tint = Color.White
                     )
                 }
+                Spacer(Modifier.width(4.dp))
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Storefront,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
             }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Jumlah", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(
-                    value = qtyText,
-                    onValueChange = { qtyText = it.filter { ch -> ch.isDigit() } },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text("Tanggal", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                Spacer(Modifier.height(4.dp))
-                OutlinedTextField(
-                    value = dateText,
-                    onValueChange = { dateText = it },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
-        }
-
-        Surface(
-            color = PurpleSoftBg,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                text = title,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .clickable(onClick = onAvatarClick),
+                contentAlignment = Alignment.Center
             ) {
-                Text("Total penjualan", fontWeight = FontWeight.SemiBold)
                 Text(
-                    text = formatRupiah(total),
-                    color = PurplePrimary,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp
+                    text = storeInitial,
+                    color = GreenPrimary,
+                    fontWeight = FontWeight.Bold
                 )
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onCancel) {
-                Text("Batal", color = Color.DarkGray)
-            }
-            Spacer(Modifier.width(8.dp))
-            Button(
-                onClick = { onSave(selectedProduct, qty, dateText) },
-                enabled = qty > 0,
-                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.Check, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("Simpan Penjualan")
             }
         }
     }
-}
-
-@Composable
-private fun TambahProdukDialog(
-    onDismiss: () -> Unit,
-    onSave: (String, String, Long) -> Unit
-) {
-    var name by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Minuman") }
-    var priceText by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Tambah Produk", fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Nama produk") },
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = { category = it },
-                    label = { Text("Kategori (Minuman / Makanan)") },
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = priceText,
-                    onValueChange = { priceText = it.filter { ch -> ch.isDigit() } },
-                    label = { Text("Harga (Rp)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val price = priceText.toLongOrNull() ?: 0L
-                    onSave(name, category, price)
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = PurplePrimary)
-            ) {
-                Text("Simpan")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
-        }
-    )
 }
