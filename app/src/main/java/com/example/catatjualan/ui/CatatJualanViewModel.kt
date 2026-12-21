@@ -1,12 +1,10 @@
 package com.example.catatjualan.ui
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.catatjualan.data.AppDatabase
+import com.example.catatjualan.data.Cloud
 import com.example.catatjualan.data.ProductEntity
 import com.example.catatjualan.data.SaleEntity
-import com.example.catatjualan.data.StoreSettingsEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,18 +20,17 @@ data class CatatJualanUiState(
     val storeName: String = "Rekit"
 )
 
-class CatatJualanViewModel(application: Application) : AndroidViewModel(application) {
-    private val dao = AppDatabase.getDatabase(application).dao()
+class CatatJualanViewModel : ViewModel() {
 
     val uiState: StateFlow<CatatJualanUiState> = combine(
-        dao.observeProducts(),
-        dao.observeSales(),
-        dao.observeStoreSettings()
-    ) { products, sales, storeSettings ->
+        Cloud.productsFlow(),
+        Cloud.salesFlow(),
+        Cloud.storeNameFlow()
+    ) { products, sales, storeName ->
         CatatJualanUiState(
             products = products,
             sales = sales,
-            storeName = storeSettings?.storeName ?: "Rekit"
+            storeName = storeName
         )
     }.stateIn(
         scope = viewModelScope,
@@ -42,55 +39,47 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
     )
 
     init {
+        Cloud.seedIfEmpty()
+        // Sekali saat aplikasi dibuka: gabungkan penjualan ganda (produk dan tanggal sama).
         viewModelScope.launch {
-            val products = dao.observeProducts().first()
-            if (products.isEmpty()) {
-                seedProducts.forEach { dao.insertProduct(it) }
-            }
-            val sales = dao.observeSales().first()
-            if (sales.isEmpty()) {
-                seedSales.forEach { dao.insertSale(it) }
-            } else {
-                consolidateDuplicateSales(sales)
-            }
+            val sales = Cloud.salesFlow().first { it.isNotEmpty() }
+            consolidateDuplicateSales(sales)
         }
     }
 
-    private suspend fun consolidateDuplicateSales(salesList: List<SaleEntity>) {
+    private fun consolidateDuplicateSales(salesList: List<SaleEntity>) {
         val grouped = salesList.groupBy { sale ->
             val dateKey = parseDateLabel(sale.dateLabel)?.toIsoString() ?: sale.dateLabel.trim().lowercase(Locale.ROOT)
-            val prodKey = if (sale.productId > 0) "id:${sale.productId}" else "name:${sale.productName.trim().lowercase(Locale.ROOT)}"
+            val prodKey = if (sale.productId.isNotEmpty()) "id:${sale.productId}" else "name:${sale.productName.trim().lowercase(Locale.ROOT)}"
             "$dateKey|$prodKey"
         }
         for ((_, group) in grouped) {
             if (group.size > 1) {
                 val primary = group.maxByOrNull { it.timestamp } ?: group.first()
                 val totalQty = group.sumOf { it.quantity }
-                val newTotalAmount = primary.unitPrice * totalQty
-                val updated = primary.copy(
-                    quantity = totalQty,
-                    totalAmount = newTotalAmount
+                Cloud.updateSale(
+                    primary.copy(
+                        quantity = totalQty,
+                        totalAmount = primary.unitPrice * totalQty
+                    )
                 )
-                dao.updateSale(updated)
                 group.filter { it.id != primary.id }.forEach { duplicate ->
-                    dao.deleteSale(duplicate)
+                    Cloud.deleteSale(duplicate)
                 }
             }
         }
     }
 
     fun updateStoreName(newStoreName: String) {
-        viewModelScope.launch {
-            dao.saveStoreSettings(StoreSettingsEntity(id = 1, storeName = newStoreName))
-        }
+        Cloud.saveStoreName(newStoreName.trim().ifBlank { "Rekit" })
     }
 
     fun recordSale(product: ProductEntity, quantity: Int, dateLabel: String) {
         viewModelScope.launch {
-            val sales = dao.observeSales().first()
+            val sales = Cloud.salesFlow().first()
             val targetKey = parseDateLabel(dateLabel)
             val existingSale = sales.find { sale ->
-                val sameProduct = (sale.productId == product.id && product.id > 0) ||
+                val sameProduct = (sale.productId == product.id && product.id.isNotEmpty()) ||
                         sale.productName.equals(product.name, ignoreCase = true)
                 val sameDate = if (targetKey != null) {
                     parseDateLabel(sale.dateLabel) == targetKey
@@ -114,7 +103,7 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                     dayLabel = getDayLabel(dateLabel),
                     timestamp = System.currentTimeMillis()
                 )
-                dao.updateSale(updatedSale)
+                Cloud.updateSale(updatedSale)
             } else {
                 val totalAmount = product.price * quantity
                 val dayLabel = getDayLabel(dateLabel)
@@ -129,7 +118,7 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                     dayLabel = dayLabel,
                     timestamp = System.currentTimeMillis()
                 )
-                dao.insertSale(sale)
+                Cloud.addSale(sale)
             }
         }
     }
@@ -142,7 +131,7 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                 price = price,
                 isActive = true
             )
-            dao.insertProduct(product)
+            Cloud.addProduct(product)
         }
     }
 
@@ -154,30 +143,30 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                 price = price,
                 isActive = isActive
             )
-            dao.updateProduct(updated)
+            Cloud.updateProduct(updated)
         }
     }
 
     fun deleteProduct(product: ProductEntity) {
         viewModelScope.launch {
-            dao.deleteProduct(product)
+            Cloud.deleteProduct(product)
         }
     }
 
     /** Dipakai tombol "Urungkan" setelah produk dihapus; id lama dipertahankan. */
     fun restoreProduct(product: ProductEntity) {
         viewModelScope.launch {
-            dao.insertProduct(product)
+            Cloud.restoreProduct(product)
         }
     }
 
     fun updateSale(sale: SaleEntity, product: ProductEntity, quantity: Int, dateLabel: String) {
         viewModelScope.launch {
-            val sales = dao.observeSales().first()
+            val sales = Cloud.salesFlow().first()
             val targetKey = parseDateLabel(dateLabel)
             val existingSale = sales.find { existing ->
                 existing.id != sale.id && (
-                    ((existing.productId == product.id && product.id > 0) ||
+                    ((existing.productId == product.id && product.id.isNotEmpty()) ||
                         existing.productName.equals(product.name, ignoreCase = true)) &&
                     if (targetKey != null) parseDateLabel(existing.dateLabel) == targetKey
                     else existing.dateLabel.trim().equals(dateLabel.trim(), ignoreCase = true)
@@ -198,8 +187,8 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                     dayLabel = getDayLabel(dateLabel),
                     timestamp = System.currentTimeMillis()
                 )
-                dao.updateSale(updatedSale)
-                dao.deleteSale(sale)
+                Cloud.updateSale(updatedSale)
+                Cloud.deleteSale(sale)
             } else {
                 val updated = sale.copy(
                     productId = product.id,
@@ -211,21 +200,21 @@ class CatatJualanViewModel(application: Application) : AndroidViewModel(applicat
                     dateLabel = dateLabel,
                     dayLabel = getDayLabel(dateLabel)
                 )
-                dao.updateSale(updated)
+                Cloud.updateSale(updated)
             }
         }
     }
 
     fun deleteSale(sale: SaleEntity) {
         viewModelScope.launch {
-            dao.deleteSale(sale)
+            Cloud.deleteSale(sale)
         }
     }
 
     /** Dipakai tombol "Urungkan" setelah transaksi dihapus; id dan timestamp lama dipertahankan. */
     fun restoreSale(sale: SaleEntity) {
         viewModelScope.launch {
-            dao.insertSale(sale)
+            Cloud.restoreSale(sale)
         }
     }
 

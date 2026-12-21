@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1049484611969",
+    "project_id": "rekit-66e99",
+    "storage_bucket": "rekit-66e99.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1049484611969:android:46a71bca7779652b6b1880",
+        "android_client_info": {
+          "package_name": "com.example.catatjualan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3_9TkiIrTEky5W-msGrHpbICXTvyLWwM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

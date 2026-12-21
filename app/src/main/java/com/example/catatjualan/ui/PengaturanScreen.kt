@@ -109,7 +109,7 @@ fun PengaturanScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Produk dan transaksi tersimpan secara lokal di perangkat ini menggunakan Room Database.",
+                        text = "Produk dan transaksi tersimpan di cloud menggunakan Firebase Firestore, jadi tetap ada walau aplikasi dihapus.",
                         color = GreenDark,
                         fontSize = 13.sp
                     )
