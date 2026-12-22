@@ -184,7 +184,6 @@
       <span class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="date-text"></span></span>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
-      <button type="button" data-input-sale class="btn-primary w-full gap-gutter-2xs shadow-sm"><i data-i="add_circle" class="w-5 h-5"></i><span>Input Penjualan</span></button>
       <section class="flex flex-col gap-gutter-sm">
         <label class="relative flex items-center w-full">
           <span class="sr-only">Cari Produk</span>
@@ -220,7 +219,7 @@
           <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
           <input id="manage-search" type="search" placeholder="Cari produk untuk diubah..." class="field pl-11">
         </label>
-        <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter status stok">
+        <div id="product-stock-filters" class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter status stok">
           <button type="button" data-filter="Semua" class="chip">Semua</button>
           <button type="button" data-filter="Menipis" class="chip">Stok Menipis</button>
           <button type="button" data-filter="Habis" class="chip">Stok Habis</button>
@@ -256,7 +255,7 @@
         <label class="relative flex items-center w-full">
           <span class="sr-only">Cari Riwayat Penjualan</span>
           <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
-          <input id="history-search" type="search" placeholder="Cari kode struk atau nama produk..." class="field pl-11">
+          <input id="history-search" type="search" placeholder="Cari nama produk..." class="field pl-11">
         </label>
         <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter metode pembayaran">
           <button type="button" data-report-method="Semua" class="chip">Semua</button>
@@ -323,12 +322,18 @@
         <h2 class="text-label-lg text-on-surface-variant px-1">Inventaris &amp; Stok</h2>
         <div class="card divide-y divide-outline-variant/60">
           <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
-            <div class="flex flex-col"><span class="text-title-md">Peringatan Stok Menipis</span><span class="text-body-md text-on-surface-variant">Tandai produk saat stok 5 atau kurang</span></div>
-            <button type="button" role="switch" data-setting="lowWarn" aria-label="Peringatan Stok Menipis" class="switch"><span></span></button>
+            <div class="flex flex-col"><span class="text-title-md">Gunakan Fitur Stok</span><span class="text-body-md text-on-surface-variant">Aktifkan pencatatan dan pelacakan stok produk</span></div>
+            <button type="button" role="switch" data-setting="useStock" aria-label="Gunakan Fitur Stok" class="switch"><span></span></button>
           </div>
-          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
-            <div class="flex flex-col"><span class="text-title-md">Kurangi Stok Otomatis</span><span class="text-body-md text-on-surface-variant">Potong stok saat penjualan disimpan</span></div>
-            <button type="button" role="switch" data-setting="autoDeduct" aria-label="Kurangi Stok Otomatis" class="switch"><span></span></button>
+          <div id="stock-sub-settings" class="divide-y divide-outline-variant/60">
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col"><span class="text-title-md">Peringatan Stok Menipis</span><span class="text-body-md text-on-surface-variant">Tandai produk saat stok 5 atau kurang</span></div>
+              <button type="button" role="switch" data-setting="lowWarn" aria-label="Peringatan Stok Menipis" class="switch"><span></span></button>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col"><span class="text-title-md">Kurangi Stok Otomatis</span><span class="text-body-md text-on-surface-variant">Potong stok saat penjualan disimpan</span></div>
+              <button type="button" role="switch" data-setting="autoDeduct" aria-label="Kurangi Stok Otomatis" class="switch"><span></span></button>
+            </div>
           </div>
         </div>
       </section>
@@ -440,10 +445,10 @@
         <button type="button" data-close aria-label="Tutup formulir produk" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
       </div>
       <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Produk</span><input id="f-name" type="text" maxlength="60" placeholder="Contoh: Es Kopi Pandan" class="field"></label>
-      <div class="grid grid-cols-2 gap-gutter-sm">
+      <div id="f-stock-wrap" class="grid grid-cols-2 gap-gutter-sm">
         <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Kategori</span>
           <select id="f-category" class="field"><option>Minuman</option><option>Makanan</option><option>Snack</option></select></label>
-        <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Stok Tersedia</span><input id="f-stock" type="number" inputmode="numeric" min="0" placeholder="20" class="field tabular-nums"></label>
+        <label id="f-stock-field" class="flex flex-col gap-gutter-xs"><span class="text-label-md">Stok Tersedia</span><input id="f-stock" type="number" inputmode="numeric" min="0" placeholder="20" class="field tabular-nums"></label>
       </div>
       <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Harga Jual (Rp)</span><input id="f-price" type="number" inputmode="numeric" min="0" step="500" placeholder="18000" class="field tabular-nums"></label>
       <div id="product-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md">Isi nama produk, stok, dan harga dengan angka bulat yang benar.</div>
@@ -476,7 +481,7 @@
         <button type="button" data-close aria-label="Tutup" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
       </div>
       <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Toko / Usaha</span><input id="p-name" type="text" maxlength="40" class="field"></label>
-      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Alamat</span><input id="p-address" type="text" maxlength="60" class="field"></label>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Pemilik</span><input id="p-address" type="text" maxlength="60" placeholder="Contoh: Budi Santoso" class="field"></label>
       <button type="submit" class="btn-primary w-full">Simpan Profil</button>
     </form>
   </div>

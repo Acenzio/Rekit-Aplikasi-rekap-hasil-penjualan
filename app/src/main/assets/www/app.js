@@ -36,8 +36,8 @@
       cart: {},
       sales: [],
       nextNo: 1001,
-      settings: { print: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
-      store: { name: 'Kedai Kopi & Roti', address: 'Jl. Melati No. 14' },
+      settings: { print: true, useStock: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
+      store: { name: 'Kedai Kopi & Roti', address: 'Budi Santoso' },
       account: null,
       remembered: false,
       lastBackup: null
@@ -54,6 +54,8 @@
     // Bawa akun dan pengaturan saja; produk dan riwayat mulai kosong.
     if (old) ['settings', 'store', 'account', 'remembered'].forEach(function (k) { if (k in old) db[k] = old[k]; });
   }
+  if (!db.settings) db.settings = {};
+  if (!('useStock' in db.settings)) db.settings.useStock = true;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* penyimpanan tidak tersedia */ }
   }
@@ -219,42 +221,85 @@
     var iso = reportIso(), label = dateLabel(fromIso(iso)), q = ui.reportQuery.trim().toLowerCase();
     $('#report-date-label').textContent = label;
     $('#report-date').value = iso;
-    var list = db.sales.filter(function (s) {
-      if (toIso(new Date(s.ts)) !== iso) return false;
-      if (ui.reportMethod !== 'Semua' && s.method !== ui.reportMethod) return false;
-      return !q || ('#rk-' + s.no).indexOf(q) >= 0 ||
-        s.items.some(function (i) { return i.name.toLowerCase().indexOf(q) >= 0; });
-    }).sort(function (a, b) { return b.ts - a.ts; });
 
-    $('#history-count').textContent = list.length + ' struk';
-    $('#history-total').textContent = rp(list.reduce(function (sum, s) { return sum + s.total; }, 0));
+    var daySales = db.sales.filter(function (s) {
+      return toIso(new Date(s.ts)) === iso;
+    });
 
-    if (!list.length) {
+    var totalTx = daySales.length;
+
+    var list = daySales.filter(function (s) {
+      return ui.reportMethod === 'Semua' || s.method === ui.reportMethod;
+    });
+
+    var grouped = {};
+    list.forEach(function (s) {
+      s.items.forEach(function (i) {
+        if (q && i.name.toLowerCase().indexOf(q) < 0) return;
+        var key = i.name;
+        if (!grouped[key]) {
+          grouped[key] = { name: i.name, totalQty: 0, totalRev: 0, price: i.price, methods: {} };
+        }
+        grouped[key].totalQty += i.qty;
+        grouped[key].totalRev += (i.qty * i.price);
+
+        var m = s.method || 'Tunai';
+        if (!grouped[key].methods[m]) {
+          grouped[key].methods[m] = { qty: 0, rev: 0 };
+        }
+        grouped[key].methods[m].qty += i.qty;
+        grouped[key].methods[m].rev += (i.qty * i.price);
+      });
+    });
+
+    var productKeys = Object.keys(grouped).sort(function (a, b) {
+      return grouped[b].totalRev - grouped[a].totalRev;
+    });
+
+    var displayTotal = productKeys.reduce(function (sum, k) { return sum + grouped[k].totalRev; }, 0);
+    var displayItems = productKeys.reduce(function (sum, k) { return sum + grouped[k].totalQty; }, 0);
+
+    $('#history-count').textContent = totalTx + ' transaksi';
+    $('#history-total').textContent = rp(displayTotal);
+
+    if (!productKeys.length) {
       var filtered = q || ui.reportMethod !== 'Semua';
       $('#history-list').innerHTML = '<div class="card p-gutter-lg text-center flex flex-col items-center gap-gutter-xs">' +
         icon('receipt_long', 'w-7 h-7 text-on-surface-variant') +
         '<p class="text-title-md">Tidak ada penjualan</p>' +
         '<p class="text-body-md text-on-surface-variant">' + (filtered
-          ? 'Tidak ada transaksi yang cocok pada ' + label + '.'
+          ? 'Tidak ada produk yang cocok pada ' + label + '.'
           : 'Belum ada transaksi tercatat pada ' + label + '.') + '</p>' +
         (ui.reportDate ? '<button type="button" data-report-today class="mt-1 inline-flex items-center justify-center min-h-[36px] px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-label-md">Lihat Hari Ini</button>' : '') +
         '</div>';
       return;
     }
-    $('#history-list').innerHTML = '<h2 class="text-label-lg text-on-surface-variant px-1 tabular-nums">Hasil Penjualan · ' + label + '</h2>' +
-      list.map(function (s) {
-        var summary = s.items.map(function (i) { return i.qty + 'x ' + i.name; }).join(', ');
-        var qty = s.items.reduce(function (n, i) { return n + i.qty; }, 0);
-        return '<button type="button" data-sale="' + s.no + '" class="card w-full text-left p-gutter-sm flex flex-col gap-gutter-xs active:scale-[0.99]">' +
-          '<span class="flex items-center justify-between gap-gutter-2xs"><span class="flex items-center gap-gutter-2xs">' +
-          '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums">#RK-' + s.no + '</span>' +
-          '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">' + esc(s.method) + '</span></span>' +
-          '<span class="text-title-md text-primary tabular-nums shrink-0">' + rp(s.total) + '</span></span>' +
-          '<span class="text-title-md line-clamp-1">' + esc(summary) + '</span>' +
-          '<span class="flex items-center justify-between text-on-surface-variant">' +
-          '<span class="text-body-md tabular-nums">' + clock(new Date(s.ts)) + ' · ' + qty + ' item</span>' +
-          '<span class="text-label-sm text-primary">Lihat struk</span></span></button>';
-      }).join('');
+
+    var html = '<h2 class="text-label-lg text-on-surface-variant px-1 tabular-nums">Laporan Per Produk · ' + label + ' (' + displayItems + ' terjual)</h2>';
+
+    html += productKeys.map(function (k, idx) {
+      var item = grouped[k];
+      var methodPills = Object.keys(item.methods).map(function (m) {
+        var mInfo = item.methods[m];
+        return '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm tabular-nums">' +
+          esc(m) + ': ' + mInfo.qty + 'x (' + rp(mInfo.rev) + ')</span>';
+      }).join(' ');
+
+      return '<button type="button" data-report-product="' + idx + '" class="card w-full text-left p-gutter-md flex flex-col gap-gutter-xs shadow-sm active:scale-[0.99] transition-all">' +
+        '<header class="flex items-start justify-between gap-gutter-2xs w-full">' +
+        '<div class="flex flex-col gap-0.5 min-w-0">' +
+        '<h3 class="text-title-md font-headline">' + esc(item.name) + '</h3>' +
+        '<span class="text-body-md text-on-surface-variant tabular-nums">Total Terjual: ' + item.totalQty + ' item</span></div>' +
+        '<div class="flex flex-col items-end gap-0.5 shrink-0">' +
+        '<span class="text-title-md text-primary tabular-nums">' + rp(item.totalRev) + '</span>' +
+        '<span class="text-label-sm text-primary inline-flex items-center gap-0.5"><span>Detail metode</span>' + icon('expand_more', 'w-4 h-4') + '</span>' +
+        '</div></header>' +
+        '<div id="report-detail-' + idx + '" hidden class="pt-gutter-2xs border-t border-outline-variant/60 flex flex-col gap-1 w-full">' +
+        '<span class="text-label-sm text-on-surface-variant">Rincian Pembayaran:</span>' +
+        '<div class="flex flex-wrap gap-1.5">' + methodPills + '</div></div></button>';
+    }).join('');
+
+    $('#history-list').innerHTML = html;
   }
 
   function openDetail(no) {
@@ -290,7 +335,8 @@
   function clampCart() {
     Object.keys(db.cart).forEach(function (id) {
       var p = product(Number(id));
-      var q = p ? Math.min(db.cart[id], p.stock) : 0;
+      if (!p) { delete db.cart[id]; return; }
+      var q = db.settings.useStock ? Math.min(db.cart[id], p.stock) : db.cart[id];
       if (q > 0) db.cart[id] = q; else delete db.cart[id];
     });
   }
@@ -305,21 +351,24 @@
 
   function emptyProducts() {
     if (db.products.length) return EMPTY;
+    var sub = db.settings.useStock ? 'Tambahkan produk beserta harga dan stoknya di Kelola Produk, lalu catat penjualannya.' : 'Tambahkan produk beserta harganya di Kelola Produk, lalu catat penjualannya.';
     return '<div class="card p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">' +
       '<span class="text-title-md">Belum ada produk</span>' +
-      '<span class="text-body-md text-on-surface-variant">Tambahkan produk beserta harga dan stoknya di Kelola Produk, lalu catat penjualannya.</span>' +
+      '<span class="text-body-md text-on-surface-variant">' + sub + '</span>' +
       '<button type="button" data-new-product class="btn-primary">Tambah Produk</button></div>';
   }
 
   function saleCard(p) {
-      var qty = db.cart[p.id] || 0, out = p.stock === 0, low = !out && db.settings.lowWarn && p.stock <= LOW;
-      var stockText = out ? 'Stok Habis' : (low ? 'Sisa ' + p.stock : 'Stok ' + p.stock);
+      var qty = db.cart[p.id] || 0;
+      var out = db.settings.useStock && p.stock === 0;
+      var low = db.settings.useStock && !out && db.settings.lowWarn && p.stock <= LOW;
+      var stockText = db.settings.useStock ? (out ? 'Stok Habis' : (low ? 'Sisa ' + p.stock : 'Stok ' + p.stock)) : '';
       var color = out ? 'text-error' : (low ? 'text-warning' : 'text-on-surface-variant');
-      var full = qty >= p.stock;
+      var full = db.settings.useStock && qty >= p.stock;
       return '<article class="' + (qty ? 'border-primary' : 'border-outline-variant') + ' bg-surface-container-lowest border rounded-xl p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-sm">' +
         '<div class="flex flex-col gap-0.5 min-w-0"><div class="flex items-center gap-gutter-2xs">' +
         '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums">' + esc(p.sku) + '</span>' +
-        '<span class="text-label-sm tabular-nums ' + color + '">' + stockText + '</span></div>' +
+        (stockText ? '<span class="text-label-sm tabular-nums ' + color + '">' + stockText + '</span>' : '') + '</div>' +
         '<h3 class="text-title-md">' + esc(p.name) + '</h3>' +
         '<span class="text-label-lg text-primary tabular-nums">' + rp(p.price) + '</span></div>' +
         '<div class="flex items-center gap-gutter-2xs shrink-0">' +
@@ -389,7 +438,7 @@
       no: db.nextNo++, ts: Date.now(), method: ui.method, total: cartTotal(),
       items: lines.map(function (l) { return { name: l.p.name, short: l.p.short, sku: l.p.sku, qty: l.qty, price: l.p.price }; })
     });
-    if (db.settings.autoDeduct) lines.forEach(function (l) { l.p.stock = Math.max(0, l.p.stock - l.qty); });
+    if (db.settings.useStock && db.settings.autoDeduct) lines.forEach(function (l) { l.p.stock = Math.max(0, l.p.stock - l.qty); });
     db.cart = {};
     save();
     $('#sale-success').hidden = false;
@@ -407,24 +456,28 @@
 
   /* ---------- Produk ---------- */
   function badge(stock) {
+    if (!db.settings.useStock) return null;
     if (stock === 0) return ['Habis', 'bg-error-container text-on-error-container'];
     if (stock <= LOW && db.settings.lowWarn) return ['Stok Menipis', 'bg-warning-container text-on-warning-container'];
     return ['Stok Aman', 'bg-secondary-container text-on-secondary-container'];
   }
   function renderProducts() {
     $('#product-count').textContent = db.products.length + ' produk terdaftar';
+    var filterWrap = $('#product-stock-filters');
+    if (filterWrap) filterWrap.hidden = !db.settings.useStock;
     var list = db.products.filter(function (p) {
-      var f = ui.filter === 'Semua' || (ui.filter === 'Menipis' && p.stock > 0 && p.stock <= LOW) || (ui.filter === 'Habis' && p.stock === 0);
+      var f = !db.settings.useStock || ui.filter === 'Semua' || (ui.filter === 'Menipis' && p.stock > 0 && p.stock <= LOW) || (ui.filter === 'Habis' && p.stock === 0);
       return f && matches(p, ui.manageQuery);
     });
     $('#manage-list').innerHTML = list.length ? list.map(function (p) {
       var b = badge(p.stock);
+      var sub = esc(p.category) + (db.settings.useStock ? ' · Stok ' + p.stock : '');
       return '<article class="card p-gutter-md flex flex-col gap-gutter-sm">' +
         '<header class="flex items-start justify-between gap-gutter-2xs"><div class="flex flex-col gap-0.5 min-w-0">' +
         '<div class="flex items-center gap-gutter-2xs"><span class="font-mono text-mono-md text-on-surface-variant tabular-nums">' + esc(p.sku) + '</span>' +
-        '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm ' + b[1] + '">' + b[0] + '</span></div>' +
+        (b ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm ' + b[1] + '">' + b[0] + '</span>' : '') + '</div>' +
         '<h3 class="text-title-md">' + esc(p.name) + '</h3>' +
-        '<p class="text-body-md text-on-surface-variant tabular-nums">' + esc(p.category) + ' · Stok ' + p.stock + '</p></div>' +
+        '<p class="text-body-md text-on-surface-variant tabular-nums">' + sub + '</p></div>' +
         '<span class="text-title-md text-primary tabular-nums shrink-0">' + rp(p.price) + '</span></header>' +
         '<footer class="flex items-center justify-end pt-gutter-2xs border-t border-outline-variant/60">' +
         '<button type="button" data-edit="' + p.id + '" class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container text-label-md">' +
@@ -440,6 +493,9 @@
     $('#f-category').value = p ? p.category : 'Minuman';
     $('#f-stock').value = p ? p.stock : '';
     $('#f-price').value = p ? p.price : '';
+    $('#f-stock-field').hidden = !db.settings.useStock;
+    $('#f-stock-wrap').className = db.settings.useStock ? 'grid grid-cols-2 gap-gutter-sm' : 'flex flex-col gap-gutter-sm';
+    $('#product-error').textContent = db.settings.useStock ? 'Isi nama produk, stok, dan harga dengan angka bulat yang benar.' : 'Isi nama produk dan harga dengan angka bulat yang benar.';
     $('#delete-btn').hidden = !p;
     $('#delete-btn').textContent = 'Hapus';
     $('#product-error').hidden = true;
@@ -458,9 +514,11 @@
   function saveProduct() {
     var name = $('#f-name').value.trim();
     var stockRaw = $('#f-stock').value, priceRaw = $('#f-price').value;
-    var stock = Number(stockRaw), price = Number(priceRaw);
+    var price = Number(priceRaw);
     var whole = function (n) { return n >= 0 && n <= 1e9 && Math.floor(n) === n; };
-    if (!name || stockRaw === '' || priceRaw === '' || !whole(stock) || !whole(price)) {
+    var stock = db.settings.useStock ? Number(stockRaw) : (ui.editId && product(ui.editId) ? product(ui.editId).stock : 0);
+    var validStock = !db.settings.useStock || (stockRaw !== '' && whole(stock));
+    if (!name || !validStock || priceRaw === '' || !whole(price)) {
       $('#product-error').hidden = false;
       return;
     }
@@ -482,9 +540,11 @@
   function setSwitch(el, on) { el.setAttribute('aria-checked', String(!!on)); }
   function renderSettings() {
     $('#store-name').textContent = db.store.name;
-    $('#store-address').textContent = db.store.address || 'Alamat belum diisi';
+    $('#store-address').textContent = db.store.address || 'Nama belum diisi';
     $$('[data-setting]').forEach(function (el) { setSwitch(el, db.settings[el.dataset.setting]); });
     $$('[data-method-switch]').forEach(function (el) { setSwitch(el, db.settings.methods[el.dataset.methodSwitch]); });
+    var subSettings = $('#stock-sub-settings');
+    if (subSettings) subSettings.hidden = !db.settings.useStock;
     var names = { Tunai: 'Tunai', QRIS: 'QRIS', Transfer: 'Transfer Bank' };
     $('#methods-desc').textContent = Object.keys(names).filter(function (m) { return db.settings.methods[m]; }).map(function (m) { return names[m]; }).join(', ');
     var t = 'Belum pernah dicadangkan';
@@ -642,7 +702,7 @@
       ui.filter = d.filter; paintChips('data-filter', d.filter); renderProducts();
     } else if (d.inc) {
       var p = product(Number(d.inc));
-      if (p && (db.cart[p.id] || 0) < p.stock) { db.cart[p.id] = (db.cart[p.id] || 0) + 1; save(); refreshCart(); }
+      if (p && (!db.settings.useStock || (db.cart[p.id] || 0) < p.stock)) { db.cart[p.id] = (db.cart[p.id] || 0) + 1; save(); refreshCart(); }
     } else if (d.dec) {
       var id = Number(d.dec);
       db.cart[id] -= 1;
@@ -658,6 +718,9 @@
       setReportDate(null);
     } else if (d.reportMethod) {
       ui.reportMethod = d.reportMethod; paintChips('data-report-method', d.reportMethod); renderReport();
+    } else if (d.reportProduct != null) {
+      var detail = $('#report-detail-' + d.reportProduct);
+      if (detail) detail.hidden = !detail.hidden;
     } else if (d.sale) {
       openDetail(Number(d.sale));
     } else if (t.hasAttribute('data-input-sale')) {
@@ -669,7 +732,12 @@
     } else if (d.method) {
       ui.method = d.method; renderMethods();
     } else if (d.setting) {
-      db.settings[d.setting] = !db.settings[d.setting]; save(); renderSettings();
+      db.settings[d.setting] = !db.settings[d.setting];
+      clampCart();
+      save();
+      renderSettings();
+      if (ui.tab === 'sales') renderSales();
+      if (ui.tab === 'products') renderProducts();
     } else if (d.methodSwitch) {
       var m = db.settings.methods, k = d.methodSwitch;
       var active = Object.keys(m).filter(function (x) { return m[x]; }).length;
