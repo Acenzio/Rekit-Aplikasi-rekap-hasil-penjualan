@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' data: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:">
+  <title>Rekit</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+<!-- ================= LAYAR MASUK ================= -->
+<main id="screen-login" hidden class="min-h-screen max-w-[480px] mx-auto bg-gradient-to-b from-secondary-container/40 via-surface to-surface px-page-margin py-gutter-xl flex flex-col justify-center gap-gutter-lg">
+  <header class="flex flex-col items-center text-center gap-gutter-sm">
+    <div class="w-16 h-16 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+      <i data-i="receipt_long-fill" class="w-8 h-8"></i>
+    </div>
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface">Rekit</h1>
+      <p class="font-body text-body-md text-on-surface-variant text-pretty">Catat penjualan dan kelola produk toko Anda dalam satu genggaman.</p>
+    </div>
+  </header>
+
+  <section aria-label="Formulir masuk dan daftar">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+
+      <form id="login-form" class="flex flex-col gap-gutter-md" novalidate>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-on-surface">Masuk ke Akun</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Gunakan email atau nomor HP yang terdaftar.</p>
+        </div>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="text-label-md">Email atau Nomor HP</span>
+          <div class="relative flex items-center">
+            <i data-i="person" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+            <input id="login-identity" type="text" value="kasir@kedaikopi.id" placeholder="Contoh: kasir@kedaikopi.id" autocomplete="username" class="field pl-11">
+          </div>
+        </label>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="text-label-md">Kata Sandi</span>
+          <div class="relative flex items-center">
+            <i data-i="lock" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+            <input id="login-password" type="password" value="rekit2026" placeholder="Masukkan kata sandi" autocomplete="current-password" class="field pl-11 pr-12">
+            <button type="button" data-toggle-pw="login-password" aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full text-on-surface-variant flex items-center justify-center"><i data-i="visibility" class="w-5 h-5"></i></button>
+          </div>
+        </label>
+        <div class="flex items-center justify-between gap-gutter-2xs">
+          <label class="inline-flex items-center gap-gutter-2xs">
+            <input id="remember" type="checkbox" checked class="w-4 h-4 rounded-full border-outline-variant text-primary focus:ring-primary">
+            <span class="text-label-md text-on-surface-variant">Ingat perangkat</span>
+          </label>
+          <button id="forgot-btn" type="button" class="text-label-md text-primary">Lupa kata sandi?</button>
+        </div>
+        <div id="login-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md"></div>
+        <div id="forgot-notice" role="status" hidden class="bg-secondary-container text-on-secondary-container rounded-md px-3 py-2 text-body-md">Atur ulang sandi belum tersedia karena akun hanya disimpan di perangkat ini.</div>
+        <button type="submit" class="btn-primary w-full">Masuk ke Rekit</button>
+      </form>
+
+      <form id="register-form" hidden class="flex flex-col gap-gutter-md" novalidate>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-on-surface">Daftar Akun Baru</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Buat akun toko Anda secara manual dalam hitungan detik.</p>
+        </div>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="text-label-md">Nama Toko / Usaha</span>
+          <div class="relative flex items-center">
+            <i data-i="storefront" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+            <input id="reg-store" type="text" maxlength="40" placeholder="Contoh: Kedai Kopi Melati" class="field pl-11">
+          </div>
+        </label>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="text-label-md">Email atau Nomor HP</span>
+          <div class="relative flex items-center">
+            <i data-i="mail" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+            <input id="reg-identity" type="text" placeholder="Contoh: pemilik@usaha.id" class="field pl-11">
+          </div>
+        </label>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="text-label-md">Buat Kata Sandi</span>
+          <div class="relative flex items-center">
+            <i data-i="lock" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+            <input id="reg-password" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" class="field pl-11 pr-12">
+            <button type="button" data-toggle-pw="reg-password" aria-label="Tampilkan kata sandi" class="absolute right-2 w-9 h-9 rounded-full text-on-surface-variant flex items-center justify-center"><i data-i="visibility" class="w-5 h-5"></i></button>
+          </div>
+        </label>
+        <div id="register-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md"></div>
+        <button type="submit" class="btn-primary w-full">Daftar &amp; Mulai Jualan</button>
+      </form>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="flex-1 h-px bg-outline-variant"></div>
+        <span class="text-label-md text-on-surface-variant">atau</span>
+        <div class="flex-1 h-px bg-outline-variant"></div>
+      </div>
+
+      <button id="google-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-5 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface text-label-lg active:scale-[0.98]">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span id="google-label">Lanjutkan dengan Google</span>
+      </button>
+    </div>
+  </section>
+
+  <footer class="flex flex-col items-center gap-gutter-xs text-center">
+    <p class="text-body-md text-on-surface-variant">
+      <span id="switch-prompt">Belum mendaftarkan akun?</span>
+      <button id="switch-btn" type="button" class="text-label-lg text-primary">Daftar Sekarang</button>
+    </p>
+    <span class="font-mono text-mono-md text-on-surface-variant tabular-nums">Rekit Android · v1.4.2</span>
+  </footer>
+</main>
+
+<!-- ================= APLIKASI ================= -->
+<div id="app" hidden class="min-h-screen max-w-[480px] mx-auto bg-gradient-to-b from-secondary-container/40 via-surface to-surface flex flex-col relative">
+
+  <!-- BERANDA -->
+  <section id="tab-home" class="tab flex flex-col pb-28">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-2xs">
+      <h1 class="font-headline text-headline-lg-mobile">Beranda</h1>
+      <span class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="date-text"></span></span>
+    </header>
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-2xs" role="group" aria-label="Pilih periode ringkasan">
+        <button type="button" data-period="today" class="chip">Hari Ini</button>
+        <button type="button" data-period="week" class="chip">7 Hari</button>
+        <button type="button" data-period="month" class="chip">Bulan Ini</button>
+      </div>
+
+      <article class="bg-primary text-on-primary rounded-xl p-gutter-md flex flex-col gap-gutter-2xs shadow-md">
+        <header class="flex items-center justify-between gap-gutter-2xs">
+          <span id="sum-title" class="text-label-lg text-on-primary-container"></span>
+          <span id="sum-growth" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-on-primary text-primary text-label-sm tabular-nums"></span>
+        </header>
+        <p id="sum-rev" class="font-headline text-display-lg-mobile tabular-nums"></p>
+        <p id="sum-tx" class="text-body-md text-on-primary-container tabular-nums"></p>
+      </article>
+
+      <button type="button" data-input-sale class="btn-primary w-full gap-gutter-2xs shadow-sm"><i data-i="add_circle" class="w-5 h-5"></i><span>Input Penjualan</span></button>
+
+      <section aria-label="Grafik penjualan" class="card p-gutter-md flex flex-col gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-2xs">
+          <div class="flex flex-col">
+            <h2 class="text-title-lg">Grafik Penjualan</h2>
+            <span id="chart-sub" class="text-body-md text-on-surface-variant"></span>
+          </div>
+          <span id="chart-peak" class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm tabular-nums shrink-0"></span>
+        </header>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-surface-container-low" role="group" aria-label="Pilih bentuk grafik">
+          <button type="button" data-chart="bar" class="seg"><i data-i="bar_chart" class="w-4 h-4"></i><span>Batang</span></button>
+          <button type="button" data-chart="line" class="seg"><i data-i="show_chart" class="w-4 h-4"></i><span>Garis</span></button>
+        </div>
+        <div id="chart-bars" class="grid gap-gutter-2xs items-end h-36 pt-gutter-sm border-b border-outline-variant pb-2"></div>
+        <div id="chart-labels" class="grid gap-gutter-2xs text-center"></div>
+      </section>
+
+      <article class="card p-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <span class="text-label-md text-on-surface-variant">Produk Terjual</span>
+        <span id="sum-items" class="font-headline text-headline-md tabular-nums"></span>
+      </article>
+
+      <section class="card p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 class="text-title-lg">Produk Terlaris</h2>
+        <div id="top-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="text-title-lg">Transaksi Terbaru</h2>
+        <div id="recent-list" class="flex flex-col gap-gutter-2xs"></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- PENJUALAN -->
+  <section id="tab-sales" class="tab flex flex-col pb-48" hidden>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-start justify-between gap-gutter-2xs">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile">Input Penjualan</h1>
+        <p class="text-body-md text-on-surface-variant">Pilih produk dari katalog untuk mencatat transaksi masuk.</p>
+      </div>
+      <span class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="date-text"></span></span>
+    </header>
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
+      <button type="button" data-input-sale class="btn-primary w-full gap-gutter-2xs shadow-sm"><i data-i="add_circle" class="w-5 h-5"></i><span>Input Penjualan</span></button>
+      <section class="flex flex-col gap-gutter-sm">
+        <label class="relative flex items-center w-full">
+          <span class="sr-only">Cari Produk</span>
+          <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+          <input id="sales-search" type="search" placeholder="Cari nama atau kode produk..." class="field pl-11">
+        </label>
+        <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter kategori produk">
+          <button type="button" data-category="Semua" class="chip">Semua</button>
+          <button type="button" data-category="Minuman" class="chip">Minuman</button>
+          <button type="button" data-category="Makanan" class="chip">Makanan</button>
+          <button type="button" data-category="Snack" class="chip">Snack</button>
+        </div>
+      </section>
+      <section id="sales-list" aria-label="Daftar produk" class="flex flex-col gap-gutter-sm"></section>
+    </main>
+  </section>
+
+  <!-- PRODUK -->
+  <section id="tab-products" class="tab flex flex-col pb-28" hidden>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile">Kelola Produk</h1>
+        <p id="product-count" class="text-body-md text-on-surface-variant tabular-nums"></p>
+      </div>
+      <button id="add-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
+        <i data-i="add_circle" class="w-[18px] h-[18px]"></i><span>Tambah</span>
+      </button>
+    </header>
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
+      <section class="flex flex-col gap-gutter-sm">
+        <label class="relative flex items-center w-full">
+          <span class="sr-only">Cari Produk</span>
+          <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+          <input id="manage-search" type="search" placeholder="Cari produk untuk diubah..." class="field pl-11">
+        </label>
+        <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter status stok">
+          <button type="button" data-filter="Semua" class="chip">Semua</button>
+          <button type="button" data-filter="Menipis" class="chip">Stok Menipis</button>
+          <button type="button" data-filter="Habis" class="chip">Stok Habis</button>
+        </div>
+      </section>
+      <section id="manage-list" aria-label="Daftar inventaris produk" class="flex flex-col gap-gutter-sm"></section>
+    </main>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="tab-report" class="tab flex flex-col pb-28" hidden>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-start justify-between gap-gutter-2xs">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile">Laporan</h1>
+        <p class="text-body-md text-on-surface-variant">Pilih tanggal untuk melihat hasil penjualan.</p>
+      </div>
+      <button type="button" data-report-today class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span>Hari Ini</span></button>
+    </header>
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
+      <section aria-label="Pilih tanggal laporan" class="card p-gutter-xs flex items-center justify-between gap-gutter-2xs">
+        <button type="button" data-date-shift="-1" aria-label="Tanggal sebelumnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0"><i data-i="chevron_left" class="w-5 h-5"></i></button>
+        <div class="relative flex-1 flex justify-center">
+          <button type="button" id="date-btn" aria-label="Pilih tanggal laporan" class="w-full flex items-center justify-center gap-gutter-2xs py-1.5 px-3 rounded-full">
+            <i data-i="calendar_today" class="w-[18px] h-[18px] text-primary"></i>
+            <span id="report-date-label" class="text-title-md tabular-nums"></span>
+            <i data-i="expand_more" class="w-[18px] h-[18px] text-on-surface-variant"></i>
+          </button>
+          <input id="report-date" type="date" tabindex="-1" aria-hidden="true" class="absolute bottom-0 left-1/2 w-px h-px p-0 border-0 opacity-0 pointer-events-none">
+        </div>
+        <button type="button" data-date-shift="1" aria-label="Tanggal berikutnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0"><i data-i="chevron_right" class="w-5 h-5"></i></button>
+      </section>
+      <section class="flex flex-col gap-gutter-sm">
+        <label class="relative flex items-center w-full">
+          <span class="sr-only">Cari Riwayat Penjualan</span>
+          <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+          <input id="history-search" type="search" placeholder="Cari kode struk atau nama produk..." class="field pl-11">
+        </label>
+        <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter metode pembayaran">
+          <button type="button" data-report-method="Semua" class="chip">Semua</button>
+          <button type="button" data-report-method="QRIS" class="chip">QRIS</button>
+          <button type="button" data-report-method="Tunai" class="chip">Tunai</button>
+          <button type="button" data-report-method="Transfer" class="chip">Transfer</button>
+        </div>
+      </section>
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <article class="card p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="text-label-md text-on-surface-variant">Jumlah Transaksi</span>
+          <span id="history-count" class="font-headline text-headline-md tabular-nums"></span>
+        </article>
+        <article class="card p-gutter-sm flex flex-col gap-gutter-xs">
+          <span class="text-label-md text-on-surface-variant">Total Penjualan</span>
+          <span id="history-total" class="font-headline text-headline-md text-primary tabular-nums"></span>
+        </article>
+      </section>
+      <section id="history-list" aria-label="Riwayat penjualan" class="flex flex-col gap-gutter-2xs"></section>
+    </main>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section id="tab-settings" class="tab flex flex-col pb-28" hidden>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container border-2 border-primary/20 flex items-center justify-center shrink-0"><i data-i="person-fill" class="w-6 h-6"></i></div>
+        <div class="flex flex-col items-start gap-1 min-w-0">
+          <span id="store-name" class="font-headline text-headline-md leading-tight truncate max-w-full"></span>
+          <button type="button" id="edit-profile-btn" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">Edit Profil</button>
+        </div>
+      </div>
+      <button type="button" id="logout-btn" aria-label="Keluar akun" class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant/70 flex items-center justify-center shadow-sm shrink-0"><i data-i="logout" class="w-5 h-5"></i></button>
+    </header>
+    <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <div class="card p-gutter-sm flex items-center gap-gutter-2xs">
+          <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0"><i data-i="storefront" class="w-[18px] h-[18px]"></i></span>
+          <div class="flex flex-col min-w-0"><span class="text-label-md truncate">Pemilik Toko</span><span id="store-address" class="text-label-sm text-on-surface-variant truncate"></span></div>
+        </div>
+        <div class="card p-gutter-sm flex items-center gap-gutter-2xs">
+          <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0"><i data-i="verified_user" class="w-[18px] h-[18px]"></i></span>
+          <div class="flex flex-col min-w-0"><span class="text-label-md truncate">Akun Aktif</span><span class="text-label-sm text-on-surface-variant truncate">Kasir &amp; Admin</span></div>
+        </div>
+      </section>
+
+      <h1 class="font-headline text-headline-lg-mobile">Pengaturan</h1>
+
+      <section class="flex flex-col gap-gutter-2xs">
+        <h2 class="text-label-lg text-on-surface-variant px-1">Kasir &amp; Struk</h2>
+        <div class="card divide-y divide-outline-variant/60">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col"><span class="text-title-md">Cetak Struk Otomatis</span><span class="text-body-md text-on-surface-variant">Kirim ke printer Bluetooth setelah simpan</span></div>
+            <button type="button" role="switch" data-setting="print" aria-label="Cetak Struk Otomatis" class="switch"><span></span></button>
+          </div>
+          <button type="button" id="methods-row" class="w-full text-left p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="flex flex-col"><span class="text-title-md">Metode Pembayaran Aktif</span><span id="methods-desc" class="text-body-md text-on-surface-variant"></span></span>
+            <i data-i="chevron_right" class="w-6 h-6 text-on-surface-variant"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-gutter-2xs">
+        <h2 class="text-label-lg text-on-surface-variant px-1">Inventaris &amp; Stok</h2>
+        <div class="card divide-y divide-outline-variant/60">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col"><span class="text-title-md">Peringatan Stok Menipis</span><span class="text-body-md text-on-surface-variant">Tandai produk saat stok 5 atau kurang</span></div>
+            <button type="button" role="switch" data-setting="lowWarn" aria-label="Peringatan Stok Menipis" class="switch"><span></span></button>
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col"><span class="text-title-md">Kurangi Stok Otomatis</span><span class="text-body-md text-on-surface-variant">Potong stok saat penjualan disimpan</span></div>
+            <button type="button" role="switch" data-setting="autoDeduct" aria-label="Kurangi Stok Otomatis" class="switch"><span></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-gutter-2xs">
+        <h2 class="text-label-lg text-on-surface-variant px-1">Data &amp; Aplikasi</h2>
+        <div class="card divide-y divide-outline-variant/60">
+          <button type="button" id="backup-row" class="w-full text-left p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="flex flex-col"><span class="text-title-md">Cadangkan Data Penjualan</span><span id="backup-desc" class="text-body-md text-on-surface-variant"></span></span>
+            <i data-i="cloud_done" class="w-6 h-6 text-primary shrink-0"></i>
+          </button>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <span class="text-title-md">Versi Aplikasi Rekit</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums">v1.4.2 Android</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- Bilah keranjang -->
+  <div id="cart-bar" hidden class="kb-hide fixed bottom-[96px] left-1/2 -translate-x-1/2 w-full max-w-[480px] px-page-margin z-30">
+    <div class="bg-primary text-on-primary rounded-xl p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-md">
+      <div class="flex flex-col">
+        <div class="flex items-center gap-gutter-2xs">
+          <span id="cart-count" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-on-primary text-primary text-label-sm tabular-nums"></span>
+          <span class="text-label-md text-on-primary-container">Total Tagihan</span>
+        </div>
+        <span id="cart-total" class="font-headline text-headline-md tabular-nums"></span>
+      </div>
+      <button id="save-sale-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full bg-on-primary text-primary text-label-lg active:scale-[0.98]">Simpan Penjualan</button>
+    </div>
+  </div>
+
+  <!-- Navigasi bawah -->
+  <nav aria-label="Navigasi utama" class="kb-hide fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[448px] z-30 bg-surface-container-lowest border border-outline-variant/70 rounded-full shadow-lg px-1.5 py-1.5">
+    <div class="grid grid-cols-5 items-center">
+      <button type="button" data-tab="home" data-icon="home" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Beranda</span></button>
+      <button type="button" data-tab="sales" data-icon="point_of_sale" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Penjualan</span></button>
+      <button type="button" data-tab="products" data-icon="inventory_2" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Produk</span></button>
+      <button type="button" data-tab="report" data-icon="description" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Laporan</span></button>
+      <button type="button" data-tab="settings" data-icon="settings" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Setelan</span></button>
+    </div>
+  </nav>
+
+  <!-- Sheet: Konfirmasi Penjualan -->
+  <div id="checkout-sheet" hidden class="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="checkout-title" class="font-headline text-headline-md">Konfirmasi Penjualan</h2>
+        <button type="button" data-close aria-label="Tutup konfirmasi" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <div id="picker" hidden class="flex flex-col gap-gutter-sm">
+        <label id="pick-search-wrap" class="relative flex items-center w-full">
+          <span class="sr-only">Cari Produk</span>
+          <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
+          <input id="pick-search" type="search" placeholder="Cari nama atau kode produk..." class="field pl-11">
+        </label>
+        <div id="pick-list" class="flex flex-col gap-gutter-2xs max-h-[36vh] overflow-y-auto"></div>
+      </div>
+      <div class="bg-surface-container-low rounded-md p-gutter-sm flex items-center justify-between">
+        <span class="text-body-md text-on-surface-variant">Total Pembayaran</span>
+        <span id="modal-total" class="font-headline text-headline-lg-mobile text-primary tabular-nums"></span>
+      </div>
+      <div id="pay-section" class="flex flex-col gap-gutter-2xs">
+        <span class="text-label-md">Metode Pembayaran</span>
+        <div id="pay-methods" class="grid grid-cols-3 gap-gutter-2xs"></div>
+      </div>
+      <div id="sale-success" hidden role="status" class="bg-secondary-container text-on-secondary-container rounded-md p-gutter-sm flex items-center gap-gutter-2xs">
+        <i data-i="check_circle-fill" class="w-5 h-5 text-primary"></i><span class="text-label-md">Penjualan berhasil dicatat!</span>
+      </div>
+      <button id="confirm-pay-btn" type="button" class="btn-primary w-full">Catat Transaksi</button>
+    </div>
+  </div>
+
+  <!-- Sheet: Detail penjualan -->
+  <div id="detail-sheet" hidden class="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div class="flex flex-col gap-0.5">
+          <span id="detail-code" class="font-mono text-mono-md text-on-surface-variant tabular-nums"></span>
+          <h2 class="font-headline text-headline-md">Detail Penjualan</h2>
+        </div>
+        <button type="button" data-close aria-label="Tutup detail transaksi" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-surface-container-low rounded-lg p-gutter-sm flex items-center justify-between">
+        <div class="flex flex-col gap-0.5">
+          <span id="detail-datetime" class="text-body-md text-on-surface-variant tabular-nums"></span>
+          <span id="detail-method" class="text-label-md"></span>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm">Lunas</span>
+      </div>
+      <div class="flex flex-col gap-gutter-2xs">
+        <span class="text-label-md text-on-surface-variant">Rincian Produk</span>
+        <div id="detail-items" class="divide-y divide-outline-variant/60 border border-outline-variant/70 rounded-lg px-gutter-sm"></div>
+      </div>
+      <div class="flex items-center justify-between pt-gutter-2xs border-t border-outline-variant">
+        <span class="text-title-md">Total Bayar</span>
+        <span id="detail-amount" class="font-headline text-headline-md text-primary tabular-nums"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Tambah / Ubah Produk -->
+  <div id="product-sheet" hidden class="sheet">
+    <form id="product-form" class="sheet-panel" novalidate>
+      <div class="sheet-head">
+        <h2 id="product-sheet-title" class="font-headline text-headline-md">Tambah Produk</h2>
+        <button type="button" data-close aria-label="Tutup formulir produk" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Produk</span><input id="f-name" type="text" maxlength="60" placeholder="Contoh: Es Kopi Pandan" class="field"></label>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Kategori</span>
+          <select id="f-category" class="field"><option>Minuman</option><option>Makanan</option><option>Snack</option></select></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Stok Tersedia</span><input id="f-stock" type="number" inputmode="numeric" min="0" placeholder="20" class="field tabular-nums"></label>
+      </div>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Harga Jual (Rp)</span><input id="f-price" type="number" inputmode="numeric" min="0" step="500" placeholder="18000" class="field tabular-nums"></label>
+      <div id="product-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md">Isi nama produk, stok, dan harga dengan angka bulat yang benar.</div>
+      <div class="flex items-center gap-gutter-2xs pt-1">
+        <button id="delete-btn" type="button" hidden class="min-h-[48px] px-4 py-3 rounded-md bg-error-container text-on-error-container text-label-lg">Hapus</button>
+        <button type="submit" class="btn-primary flex-1">Simpan Produk</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Sheet: Metode pembayaran -->
+  <div id="methods-sheet" hidden class="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 class="font-headline text-headline-md">Metode Pembayaran Aktif</h2>
+        <button type="button" data-close aria-label="Tutup" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex items-center justify-between"><span class="text-title-md">Tunai</span><button type="button" role="switch" data-method-switch="Tunai" aria-label="Tunai" class="switch"><span></span></button></div>
+      <div class="flex items-center justify-between"><span class="text-title-md">QRIS</span><button type="button" role="switch" data-method-switch="QRIS" aria-label="QRIS" class="switch"><span></span></button></div>
+      <div class="flex items-center justify-between"><span class="text-title-md">Transfer Bank</span><button type="button" role="switch" data-method-switch="Transfer" aria-label="Transfer Bank" class="switch"><span></span></button></div>
+      <p class="text-body-md text-on-surface-variant">Minimal satu metode harus aktif.</p>
+    </div>
+  </div>
+
+  <!-- Sheet: Edit profil -->
+  <div id="profile-sheet" hidden class="sheet">
+    <form id="profile-form" class="sheet-panel" novalidate>
+      <div class="sheet-head">
+        <h2 class="font-headline text-headline-md">Edit Profil</h2>
+        <button type="button" data-close aria-label="Tutup" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Toko / Usaha</span><input id="p-name" type="text" maxlength="40" class="field"></label>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Alamat</span><input id="p-address" type="text" maxlength="60" class="field"></label>
+      <button type="submit" class="btn-primary w-full">Simpan Profil</button>
+    </form>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

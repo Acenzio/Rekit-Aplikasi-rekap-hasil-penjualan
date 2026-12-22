@@ -1,0 +1,123 @@
+package id.rekit.app;
+
+import android.app.Activity;
+import android.app.DatePickerDialog;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.DatePicker;
+import android.widget.Toast;
+
+import java.io.OutputStream;
+import java.util.Locale;
+
+/** Menampilkan antarmuka Rekit dari assets/www. Aplikasi berjalan sepenuhnya offline. */
+public class MainActivity extends Activity {
+    private static final int REQUEST_BACKUP = 1;
+    private static final int LIGHT_NAVIGATION_BAR = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (API 26)
+
+    private WebView web;
+    private String pendingBackup;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            View decor = getWindow().getDecorView();
+            decor.setSystemUiVisibility(decor.getSystemUiVisibility() | LIGHT_NAVIGATION_BAR);
+            getWindow().setNavigationBarColor(0xFFF6FBF2);
+        }
+
+        web = new WebView(this);
+        web.setBackgroundColor(0xFFF6FBF2);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                // Tidak ada navigasi ke luar aplikasi.
+                return !url.startsWith("file:///android_asset/");
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "RekitAndroid");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    private class Bridge {
+        /** Kalender untuk memilih tanggal laporan; iso berformat yyyy-MM-dd. */
+        @JavascriptInterface
+        public void pickDate(final String iso) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!iso.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                        return;
+                    }
+                    String[] parts = iso.split("-");
+                    new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
+                        @Override
+                        public void onDateSet(DatePicker view, int year, int month, int day) {
+                            String picked = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day);
+                            web.evaluateJavascript("window.rekitSetDate('" + picked + "')", null);
+                        }
+                    }, Integer.parseInt(parts[0]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[2])).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveBackup(final String json) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pendingBackup = json;
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, "rekit-cadangan.json");
+                    startActivityForResult(intent, REQUEST_BACKUP);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != REQUEST_BACKUP || resultCode != RESULT_OK || data == null || pendingBackup == null) {
+            return;
+        }
+        Uri uri = data.getData();
+        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+            out.write(pendingBackup.getBytes("UTF-8"));
+            web.evaluateJavascript("window.rekitBackupDone()", null);
+            Toast.makeText(this, "Cadangan tersimpan", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal menyimpan cadangan", Toast.LENGTH_SHORT).show();
+        }
+        pendingBackup = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.rekitBack ? window.rekitBack() : false", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String handled) {
+                if (!"true".equals(handled)) {
+                    finish();
+                }
+            }
+        });
+    }
+}
