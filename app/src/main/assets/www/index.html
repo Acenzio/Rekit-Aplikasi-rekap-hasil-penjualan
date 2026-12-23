@@ -190,12 +190,7 @@
           <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
           <input id="sales-search" type="search" placeholder="Cari nama atau kode produk..." class="field pl-11">
         </label>
-        <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter kategori produk">
-          <button type="button" data-category="Semua" class="chip">Semua</button>
-          <button type="button" data-category="Minuman" class="chip">Minuman</button>
-          <button type="button" data-category="Makanan" class="chip">Makanan</button>
-          <button type="button" data-category="Snack" class="chip">Snack</button>
-        </div>
+        <div id="category-chips" class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter kategori produk"></div>
       </section>
       <section id="sales-list" aria-label="Daftar produk" class="flex flex-col gap-gutter-sm"></section>
     </main>
@@ -208,9 +203,14 @@
         <h1 class="font-headline text-headline-lg-mobile">Kelola Produk</h1>
         <p id="product-count" class="text-body-md text-on-surface-variant tabular-nums"></p>
       </div>
-      <button id="add-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
-        <i data-i="add_circle" class="w-[18px] h-[18px]"></i><span>Tambah</span>
-      </button>
+      <div class="flex items-center gap-gutter-2xs shrink-0">
+        <button id="categories-btn" type="button" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
+          <i data-i="category" class="w-[18px] h-[18px]"></i><span>Kategori</span>
+        </button>
+        <button id="add-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
+          <i data-i="add_circle" class="w-[18px] h-[18px]"></i><span>Tambah</span>
+        </button>
+      </div>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
       <section class="flex flex-col gap-gutter-sm">
@@ -303,6 +303,16 @@
       </section>
 
       <h1 class="font-headline text-headline-lg-mobile">Pengaturan</h1>
+
+      <section class="flex flex-col gap-gutter-2xs">
+        <h2 class="text-label-lg text-on-surface-variant px-1">Tampilan</h2>
+        <div class="card divide-y divide-outline-variant/60">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col"><span class="text-title-md">Mode Gelap</span><span class="text-body-md text-on-surface-variant">Ubah tampilan ke mode gelap</span></div>
+            <button type="button" role="switch" data-setting="darkMode" aria-label="Mode Gelap" class="switch"><span></span></button>
+          </div>
+        </div>
+      </section>
 
       <section class="flex flex-col gap-gutter-2xs">
         <h2 class="text-label-lg text-on-surface-variant px-1">Kasir &amp; Struk</h2>
@@ -471,6 +481,41 @@
       <div class="flex items-center justify-between"><span class="text-title-md">Transfer Bank</span><button type="button" role="switch" data-method-switch="Transfer" aria-label="Transfer Bank" class="switch"><span></span></button></div>
       <p class="text-body-md text-on-surface-variant">Minimal satu metode harus aktif.</p>
     </div>
+  </div>
+
+  <!-- Sheet: Kelola Kategori -->
+  <div id="categories-sheet" hidden class="sheet">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 class="font-headline text-headline-md">Kelola Kategori</h2>
+        <button type="button" data-close aria-label="Tutup kelola kategori" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <form id="add-category-form" class="flex items-center gap-gutter-2xs">
+        <input id="new-category-input" type="text" maxlength="30" placeholder="Tambah kategori baru..." class="field flex-1">
+        <button type="submit" class="btn-primary shrink-0 min-h-[48px] px-4 py-2">Tambah</button>
+      </form>
+      <div id="category-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md"></div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="text-label-lg text-on-surface-variant px-1">Daftar Kategori</span>
+        <div id="category-manage-list" class="card divide-y divide-outline-variant/60 flex flex-col"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Ubah Kategori -->
+  <div id="edit-category-sheet" hidden class="sheet">
+    <form id="edit-category-form" class="sheet-panel" novalidate>
+      <div class="sheet-head">
+        <h2 class="font-headline text-headline-md">Ubah Nama Kategori</h2>
+        <button type="button" data-close aria-label="Tutup formulir ubah kategori" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
+      </div>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="text-label-md">Nama Kategori</span>
+        <input id="edit-category-input" type="text" maxlength="30" placeholder="Nama kategori..." class="field">
+      </label>
+      <div id="edit-category-error" role="alert" hidden class="bg-error-container text-on-error-container rounded-md px-3 py-2 text-body-md"></div>
+      <button type="submit" class="btn-primary w-full">Simpan Perubahan</button>
+    </form>
   </div>
 
   <!-- Sheet: Edit profil -->

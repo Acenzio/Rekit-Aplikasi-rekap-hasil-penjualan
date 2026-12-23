@@ -22,6 +22,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int REQUEST_BACKUP = 1;
     private static final int LIGHT_NAVIGATION_BAR = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (API 26)
+    private static final int LIGHT_STATUS_BAR = 0x2000;    // View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR (API 23)
 
     private WebView web;
     private String pendingBackup;
@@ -88,6 +89,30 @@ public class MainActivity extends Activity {
                     intent.setType("application/json");
                     intent.putExtra(Intent.EXTRA_TITLE, "rekit-cadangan.json");
                     startActivityForResult(intent, REQUEST_BACKUP);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setDarkMode(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        View decor = getWindow().getDecorView();
+                        int flags = decor.getSystemUiVisibility();
+                        if (dark) {
+                            flags &= ~LIGHT_NAVIGATION_BAR;
+                            flags &= ~LIGHT_STATUS_BAR;
+                        } else {
+                            flags |= LIGHT_NAVIGATION_BAR;
+                            flags |= LIGHT_STATUS_BAR;
+                        }
+                        decor.setSystemUiVisibility(flags);
+                        getWindow().setNavigationBarColor(dark ? 0xFF101411 : 0xFFF6FBF2);
+                        getWindow().setStatusBarColor(dark ? 0xFF101411 : 0xFFF6FBF2);
+                    }
+                    web.setBackgroundColor(dark ? 0xFF101411 : 0xFFF6FBF2);
                 }
             });
         }

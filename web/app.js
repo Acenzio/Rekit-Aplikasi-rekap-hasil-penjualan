@@ -33,10 +33,11 @@
   function fresh() {
     return {
       products: [],
+      categories: ['Minuman', 'Makanan', 'Snack'],
       cart: {},
       sales: [],
       nextNo: 1001,
-      settings: { print: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
+      settings: { darkMode: false, print: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
       store: { name: 'Kedai Kopi & Roti', address: 'Jl. Melati No. 14' },
       account: null,
       remembered: false,
@@ -54,10 +55,29 @@
     // Bawa akun dan pengaturan saja; produk dan riwayat mulai kosong.
     if (old) ['settings', 'store', 'account', 'remembered'].forEach(function (k) { if (k in old) db[k] = old[k]; });
   }
+  if (!db.categories || !db.categories.length) {
+    db.categories = ['Minuman', 'Makanan', 'Snack'];
+  }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* penyimpanan tidak tersedia */ }
   }
+
+  function applyTheme() {
+    var dark = !!(db.settings && db.settings.darkMode);
+    if (dark) {
+      document.documentElement.classList.add('dark');
+      document.body.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      document.body.classList.remove('dark');
+    }
+    if (window.RekitAndroid && window.RekitAndroid.setDarkMode) {
+      window.RekitAndroid.setDarkMode(dark);
+    }
+  }
+
   save();
+  applyTheme();
 
   function product(id) {
     for (var i = 0; i < db.products.length; i++) if (db.products[i].id === id) return db.products[i];
@@ -295,7 +315,28 @@
     });
   }
 
+  function renderCategoryChips() {
+    var container = $('#category-chips');
+    if (!container) return;
+    var items = ['Semua'].concat(db.categories);
+    if (items.indexOf(ui.category) < 0) ui.category = 'Semua';
+    container.innerHTML = items.map(function (c) {
+      var on = c === ui.category;
+      return '<button type="button" data-category="' + esc(c) + '" class="chip ' + (on ? 'chip-on' : '') + '" aria-pressed="' + String(on) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+
+  function renderCategoryOptions(selected) {
+    var sel = $('#f-category');
+    if (!sel) return;
+    if (!selected || db.categories.indexOf(selected) < 0) selected = db.categories[0] || 'Minuman';
+    sel.innerHTML = db.categories.map(function (c) {
+      return '<option value="' + esc(c) + '"' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+  }
+
   function renderSales() {
+    renderCategoryChips();
     var list = db.products.filter(function (p) {
       return (ui.category === 'Semua' || p.category === ui.category) && matches(p, ui.salesQuery);
     });
@@ -435,9 +476,10 @@
   function openProduct(p) {
     ui.editId = p ? p.id : null;
     ui.deleteArmed = false;
+    renderCategoryOptions(p ? p.category : (db.categories[0] || 'Minuman'));
     $('#product-sheet-title').textContent = p ? 'Ubah Produk' : 'Tambah Produk Baru';
     $('#f-name').value = p ? p.name : '';
-    $('#f-category').value = p ? p.category : 'Minuman';
+    $('#f-category').value = p ? p.category : (db.categories[0] || 'Minuman');
     $('#f-stock').value = p ? p.stock : '';
     $('#f-price').value = p ? p.price : '';
     $('#delete-btn').hidden = !p;
@@ -448,11 +490,124 @@
 
   function nextSku(category) {
     var prefix = { Minuman: 'MIN', Makanan: 'MAK', Snack: 'SNK' }[category];
+    if (!prefix) {
+      var clean = category.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      prefix = (clean + 'PRD').slice(0, 3);
+    }
     var max = 0;
     db.products.forEach(function (p) {
       if (p.sku.indexOf(prefix + '-') === 0) max = Math.max(max, parseInt(p.sku.slice(4), 10) || 0);
     });
     return prefix + '-' + ('0' + (max + 1)).slice(-2);
+  }
+
+  /* ---------- Kelola Kategori ---------- */
+  var uiCategoryEdit = null;
+  var uiCategoryDeleteArmed = null;
+
+  function renderCategories() {
+    var list = $('#category-manage-list');
+    if (!list) return;
+    $('#category-error').hidden = true;
+    list.innerHTML = db.categories.map(function (cat) {
+      var count = db.products.filter(function (p) { return p.category === cat; }).length;
+      var countText = count > 0 ? count + ' produk' : 'Belum ada produk';
+      var isArmed = uiCategoryDeleteArmed === cat;
+      var fallback = db.categories.filter(function (x) { return x !== cat; })[0] || '';
+      return '<div class="p-gutter-md flex items-center justify-between gap-gutter-sm">' +
+        '<div class="flex flex-col min-w-0"><span class="text-title-md truncate">' + esc(cat) + '</span>' +
+        '<span class="text-body-md text-on-surface-variant tabular-nums">' + countText + '</span></div>' +
+        '<div class="flex items-center gap-gutter-xs shrink-0">' +
+        '<button type="button" data-edit-cat="' + esc(cat) + '" aria-label="Ubah ' + esc(cat) + '" class="inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-md">' + icon('edit', 'w-4 h-4') + '<span>Ubah</span></button>' +
+        '<button type="button" data-del-cat="' + esc(cat) + '" aria-label="Hapus ' + esc(cat) + '" class="inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-full bg-error-container text-on-error-container text-label-md">' +
+        (isArmed ? (count > 0 ? 'Yakin hapus? (ke ' + esc(fallback) + ')' : 'Yakin hapus?') : 'Hapus') +
+        '</button></div></div>';
+    }).join('');
+  }
+
+  function addCategory(name) {
+    name = name.trim();
+    $('#category-error').hidden = true;
+    if (!name) {
+      $('#category-error').textContent = 'Nama kategori tidak boleh kosong.';
+      $('#category-error').hidden = false;
+      return;
+    }
+    var exists = db.categories.some(function (c) { return c.toLowerCase() === name.toLowerCase(); });
+    if (exists) {
+      $('#category-error').textContent = 'Kategori "' + name + '" sudah ada.';
+      $('#category-error').hidden = false;
+      return;
+    }
+    db.categories.push(name);
+    save();
+    $('#new-category-input').value = '';
+    renderCategories();
+    renderCategoryChips();
+  }
+
+  function openEditCategory(cat) {
+    uiCategoryEdit = cat;
+    $('#edit-category-input').value = cat;
+    $('#edit-category-error').hidden = true;
+    openSheet('#edit-category-sheet', true);
+  }
+
+  function saveEditCategory() {
+    var newName = $('#edit-category-input').value.trim();
+    var oldName = uiCategoryEdit;
+    if (!newName) {
+      $('#edit-category-error').textContent = 'Nama kategori tidak boleh kosong.';
+      $('#edit-category-error').hidden = false;
+      return;
+    }
+    if (newName.toLowerCase() !== oldName.toLowerCase()) {
+      var exists = db.categories.some(function (c) { return c.toLowerCase() === newName.toLowerCase(); });
+      if (exists) {
+        $('#edit-category-error').textContent = 'Kategori "' + newName + '" sudah ada.';
+        $('#edit-category-error').hidden = false;
+        return;
+      }
+    }
+    var idx = db.categories.indexOf(oldName);
+    if (idx >= 0) db.categories[idx] = newName;
+    db.products.forEach(function (p) {
+      if (p.category === oldName) p.category = newName;
+    });
+    if (ui.category === oldName) ui.category = newName;
+    save();
+    closeSheets();
+    renderCategories();
+    renderCategoryChips();
+    renderProducts();
+    if (ui.tab === 'sales') renderSales();
+  }
+
+  function deleteCategory(cat) {
+    $('#category-error').hidden = true;
+    if (db.categories.length <= 1) {
+      $('#category-error').textContent = 'Minimal harus ada 1 kategori.';
+      $('#category-error').hidden = false;
+      uiCategoryDeleteArmed = null;
+      return;
+    }
+    if (uiCategoryDeleteArmed !== cat) {
+      uiCategoryDeleteArmed = cat;
+      renderCategories();
+      return;
+    }
+    uiCategoryDeleteArmed = null;
+    db.categories = db.categories.filter(function (c) { return c !== cat; });
+    var fallback = db.categories[0];
+    db.products.forEach(function (p) {
+      if (p.category === cat) p.category = fallback;
+    });
+    if (ui.category === cat) ui.category = 'Semua';
+    save();
+    renderCategories();
+    renderCategoryChips();
+    renderProducts();
+    if (ui.tab === 'sales') renderSales();
   }
 
   function saveProduct() {
@@ -481,6 +636,7 @@
   /* ---------- Pengaturan ---------- */
   function setSwitch(el, on) { el.setAttribute('aria-checked', String(!!on)); }
   function renderSettings() {
+    applyTheme();
     $('#store-name').textContent = db.store.name;
     $('#store-address').textContent = db.store.address || 'Alamat belum diisi';
     $$('[data-setting]').forEach(function (el) { setSwitch(el, db.settings[el.dataset.setting]); });
@@ -548,6 +704,7 @@
     $$('.sheet').forEach(function (s) { s.hidden = true; });
     document.body.style.overflow = '';
     ui.picking = false;
+    uiCategoryDeleteArmed = null;
     $('#confirm-pay-btn').disabled = false;
     $('#sale-success').hidden = true;
     renderCartBar();
@@ -668,8 +825,13 @@
       openProduct(product(Number(d.edit)));
     } else if (d.method) {
       ui.method = d.method; renderMethods();
+    } else if (d.editCat) {
+      openEditCategory(d.editCat);
+    } else if (d.delCat) {
+      deleteCategory(d.delCat);
     } else if (d.setting) {
-      db.settings[d.setting] = !db.settings[d.setting]; save(); renderSettings();
+      db.settings[d.setting] = !db.settings[d.setting]; save(); applyTheme(); renderSettings();
+      if (ui.tab === 'home') renderHome();
     } else if (d.methodSwitch) {
       var m = db.settings.methods, k = d.methodSwitch;
       var active = Object.keys(m).filter(function (x) { return m[x]; }).length;
@@ -679,6 +841,9 @@
     }
   });
 
+  $('#categories-btn').addEventListener('click', function () { renderCategories(); openSheet('#categories-sheet'); });
+  $('#add-category-form').addEventListener('submit', function (e) { e.preventDefault(); addCategory($('#new-category-input').value); });
+  $('#edit-category-form').addEventListener('submit', function (e) { e.preventDefault(); saveEditCategory(); });
   $('#sales-search').addEventListener('input', function (e) { ui.salesQuery = e.target.value; renderSales(); });
   $('#manage-search').addEventListener('input', function (e) { ui.manageQuery = e.target.value; renderProducts(); });
   $('#history-search').addEventListener('input', function (e) { ui.reportQuery = e.target.value; renderReport(); });

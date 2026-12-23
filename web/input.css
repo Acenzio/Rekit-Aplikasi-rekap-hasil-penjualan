@@ -36,3 +36,68 @@
 }
 
 .kb-open .kb-hide { display: none !important; }
+
+/* Mode Gelap (Dark Theme) */
+.dark body, body.dark {
+  background-color: #101411 !important;
+  color: #E0E4DC !important;
+}
+.dark .bg-surface, html.dark .bg-surface { background-color: #101411 !important; }
+.dark .bg-surface-container-lowest { background-color: #141815 !important; }
+.dark .bg-surface-container-low { background-color: #181C19 !important; }
+.dark .bg-surface-container { background-color: #1C201D !important; }
+.dark .bg-surface-container-high { background-color: #272B27 !important; }
+.dark .bg-surface-container-highest { background-color: #323632 !important; }
+
+.dark .text-on-surface { color: #E0E4DC !important; }
+.dark .text-on-surface-variant { color: #C0C9BC !important; }
+.dark .text-on-secondary-container { color: #95D5B2 !important; }
+.dark .text-on-primary-container { color: #B7E4C7 !important; }
+.dark .text-on-error-container { color: #FFDAD6 !important; }
+.dark .text-on-warning-container { color: #FFDCC2 !important; }
+
+.dark .bg-secondary-container { background-color: #1B382B !important; }
+.dark .bg-error-container { background-color: #410002 !important; }
+.dark .bg-warning-container { background-color: #4A2800 !important; }
+
+.dark .bg-primary { background-color: #1A4D2E !important; }
+.dark .text-primary { color: #52B788 !important; }
+.dark .border-primary { border-color: #2D6A4F !important; }
+.dark .border-primary\/20 { border-color: rgba(82, 183, 136, 0.2) !important; }
+.dark .text-on-primary { color: #EDF7F1 !important; }
+
+.dark .border-outline-variant { border-color: #343C33 !important; }
+.dark .border-outline-variant\/60 { border-color: rgba(64, 73, 63, 0.6) !important; }
+.dark .border-outline-variant\/70 { border-color: rgba(64, 73, 63, 0.7) !important; }
+.dark .divide-outline-variant\/60 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(64, 73, 63, 0.6) !important; }
+.dark .bg-outline-variant { background-color: #343C33 !important; }
+.dark .fill-secondary-container { fill: #1B382B !important; }
+
+.dark .field { background-color: #141815 !important; border-color: #343C33 !important; color: #E0E4DC !important; }
+.dark .field::placeholder, .dark .field::-moz-placeholder { color: #8A9387 !important; }
+.dark .card { background-color: #141815 !important; border-color: rgba(64, 73, 63, 0.7) !important; }
+.dark .date-badge { background-color: #141815 !important; border-color: rgba(64, 73, 63, 0.7) !important; color: #E0E4DC !important; }
+.dark .chip { background-color: #141815 !important; border-color: #343C33 !important; color: #C0C9BC !important; }
+.dark .chip.chip-on { background-color: #1A4D2E !important; color: #EDF7F1 !important; border-color: #2D6A4F !important; }
+.dark .seg.chip-on { background-color: #1A4D2E !important; color: #EDF7F1 !important; }
+.dark .btn-primary { background-color: #1A4D2E !important; color: #EDF7F1 !important; }
+.dark .btn-primary:disabled { opacity: 0.5 !important; }
+.dark .switch { background-color: #323632 !important; }
+.dark .switch span { background-color: #E0E4DC !important; }
+.dark .switch[aria-checked="true"] { background-color: #2D6A4F !important; }
+.dark .switch[aria-checked="true"] span { background-color: #EDF7F1 !important; }
+
+.dark nav { background-color: #141815 !important; border-color: rgba(64, 73, 63, 0.7) !important; }
+.dark .nav-item { color: #8A9387 !important; }
+.dark .nav-on { color: #52B788 !important; }
+.dark .nav-on .nav-pill { background-color: #1B382B !important; color: #95D5B2 !important; }
+
+.dark .sheet-panel { background-color: #141815 !important; border-color: #343C33 !important; }
+.dark .sheet-close { background-color: #181C19 !important; color: #E0E4DC !important; }
+.dark #google-btn { background-color: #141815 !important; border-color: #343C33 !important; color: #E0E4DC !important; }
+
+.dark .from-secondary-container\/40 { --tw-gradient-from: rgba(35, 78, 42, 0.4) var(--tw-gradient-from-position); --tw-gradient-to: rgba(35, 78, 42, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dark .via-surface { --tw-gradient-to: rgba(16, 20, 17, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), #101411 var(--tw-gradient-via-position), var(--tw-gradient-to); }
+.dark .to-surface { --tw-gradient-to: #101411 var(--tw-gradient-to-position); }
+
+.dark input[type="date"] { color-scheme: dark !important; }
