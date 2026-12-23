@@ -3,9 +3,1297 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' data: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' data: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' 'unsafe-inline' file:">
   <title>Rekit</title>
   <link rel="stylesheet" href="app.css">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('rekit_ui_style') === 'plain') {
+          document.documentElement.classList.add('ui-plain');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ---------- Tema Global iOS HD (Liquid Glass) - Siang & Malam ---------- */
+    html:not(.dark) {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Mode Siang */
+    html:not(.dark) body,
+    html:not(.dark) #app,
+    html:not(.dark) #screen-login {
+      background-color: #f2f4f3;
+      background-image: linear-gradient(180deg, rgba(0, 109, 59, 0.085) 0%, #f4f6f5 280px, #f2f4f3 100%);
+    }
+
+    /* Mode Malam: Deep OLED + Emerald Ambient Glow */
+    html.dark body,
+    html.dark #app,
+    html.dark #screen-login {
+      background-color: #080d0a;
+      background-image: radial-gradient(125% 360px at 50% -40px, rgba(34, 197, 94, 0.16) 0%, rgba(16, 185, 129, 0.05) 54%, transparent 100%);
+      color: #eef5f0;
+    }
+    html.dark .text-on-surface {
+      color: #eef5f0;
+    }
+    html.dark .text-on-surface-variant {
+      color: #93a89b;
+    }
+    html.dark .text-primary {
+      color: #5ee6a0;
+    }
+    html.dark .bg-secondary-container {
+      background-color: rgba(82, 224, 155, 0.14);
+      color: #7ef0b5;
+      border: 1px solid rgba(82, 224, 155, 0.22);
+    }
+    html.dark .text-on-secondary-container {
+      color: #7ef0b5;
+    }
+    html.dark .bg-error-container {
+      background-color: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.24);
+    }
+    html.dark .text-on-error-container {
+      color: #fca5a5;
+    }
+    html.dark .bg-warning-container {
+      background-color: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.24);
+    }
+    html.dark .text-on-warning-container {
+      color: #fcd34d;
+    }
+    html.dark .text-error {
+      color: #f87171;
+    }
+    html.dark .text-warning {
+      color: #fbbf24;
+    }
+
+    #app {
+      overflow-x: clip;
+    }
+    #app h1,
+    #screen-login h1,
+    .sheet h2,
+    #success-modal h3 {
+      letter-spacing: -0.02em;
+    }
+    #sum-rev {
+      letter-spacing: -0.025em;
+    }
+    #app .tab {
+      padding-bottom: calc(7.4rem + env(safe-area-inset-bottom, 0px));
+      will-change: transform, opacity;
+    }
+    #app #tab-sales {
+      padding-bottom: calc(12.2rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Animasi Perpindahan Tab */
+    @keyframes tabEnterRight {
+      0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes tabEnterLeft {
+      0% { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes tabEnterFade {
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.99); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes tabEnterPlain {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .tab.tab-enter-right {
+      animation: tabEnterRight 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab.tab-enter-left {
+      animation: tabEnterLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab.tab-enter-fade {
+      animation: tabEnterFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Layar Masuk / Daftar */
+    #screen-login header > div:first-child {
+      border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(0, 109, 59, 0.24);
+    }
+    html.dark #screen-login header > div:first-child {
+      background: linear-gradient(145deg, #16985b 0%, #0b5d36 100%);
+      color: #f4fff8;
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(16, 185, 129, 0.2);
+    }
+    #screen-login > section > div {
+      border: 0;
+      border-radius: 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.055), 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    html.dark #screen-login > section > div {
+      background-color: rgba(19, 26, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    #remember {
+      accent-color: #006d3b;
+    }
+    html.dark #remember {
+      accent-color: #34d399;
+    }
+    #google-btn {
+      border: 0;
+      border-radius: 14px;
+      background-color: rgba(0, 0, 0, 0.048);
+      box-shadow: none;
+      font-weight: 600;
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+    }
+    html.dark #google-btn {
+      background-color: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #eef5f0;
+    }
+    #google-btn:active {
+      transform: scale(0.975);
+      background-color: rgba(0, 0, 0, 0.085);
+    }
+    html.dark #google-btn:active {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Kartu & Garis Pemisah */
+    #app .card {
+      border: 0;
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.042), 0 1px 3px rgba(0, 0, 0, 0.025);
+    }
+    html.dark #app .card {
+      background-color: rgba(20, 27, 23, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    #app .divide-y > :not([hidden]) ~ :not([hidden]),
+    #app .border-t,
+    #app .border-b {
+      border-color: rgba(0, 0, 0, 0.065);
+    }
+    html.dark #app .divide-y > :not([hidden]) ~ :not([hidden]),
+    html.dark #app .border-t,
+    html.dark #app .border-b {
+      border-color: rgba(255, 255, 255, 0.075);
+    }
+
+    /* Kartu Ringkasan Utama & Bilah Keranjang */
+    #tab-home article.bg-primary {
+      border-radius: 22px;
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%);
+      box-shadow: 0 12px 28px rgba(0, 109, 59, 0.24);
+    }
+    html.dark #tab-home article.bg-primary {
+      background: linear-gradient(135deg, #0f6e43 0%, #094b2d 58%, #073822 100%);
+      border: 1px solid rgba(110, 231, 183, 0.26);
+      color: #f4fff8;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.52),
+        0 0 26px rgba(16, 185, 129, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark #tab-home #sum-title,
+    html.dark #tab-home #sum-tx {
+      color: rgba(214, 245, 227, 0.84);
+    }
+    html.dark #tab-home #sum-rev {
+      color: #f4fff8;
+    }
+    html.dark #tab-home #sum-growth {
+      background-color: rgba(110, 231, 183, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(134, 239, 172, 0.3);
+    }
+
+    @keyframes cartBarUp {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    #cart-bar {
+      bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+    #cart-bar:not([hidden]) {
+      animation: cartBarUp 0.28s cubic-bezier(0.22, 1.15, 0.36, 1);
+    }
+    #cart-bar > div {
+      border-radius: 20px;
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.1) 100%);
+      box-shadow: 0 12px 30px rgba(0, 109, 59, 0.28);
+    }
+    html.dark #cart-bar > div {
+      background: linear-gradient(135deg, rgba(15, 110, 67, 0.94) 0%, rgba(7, 56, 34, 0.96) 100%);
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      color: #f4fff8;
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html.dark #cart-bar .text-on-primary-container {
+      color: rgba(214, 245, 227, 0.84);
+    }
+    html.dark #cart-count {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #f4fff8;
+    }
+    #save-sale-btn {
+      border-radius: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    html.dark #save-sale-btn {
+      background-color: #ecfdf5;
+      color: #064e3b;
+    }
+    #save-sale-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Input & Search Bar */
+    #app .field,
+    #screen-login .field {
+      border: 0;
+      border-radius: 14px;
+      background-color: rgba(0, 0, 0, 0.048);
+      box-shadow: none;
+      min-height: 46px;
+      transition: box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    #app .field:focus,
+    #screen-login .field:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 0 2.5px rgba(0, 109, 59, 0.24);
+    }
+    html.dark #app .field,
+    html.dark #screen-login .field {
+      background-color: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #eef5f0;
+    }
+    html.dark #app .field::placeholder,
+    html.dark #screen-login .field::placeholder {
+      color: #7c9184;
+    }
+    html.dark #app .field:focus,
+    html.dark #screen-login .field:focus {
+      background-color: rgba(255, 255, 255, 0.11);
+      border-color: rgba(94, 230, 160, 0.48);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    }
+    html.dark select.field option {
+      background-color: #161e19;
+      color: #eef5f0;
+    }
+    #app #sales-search,
+    #app #manage-search,
+    #app #history-search {
+      background-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+    html.dark #app #sales-search,
+    html.dark #app #manage-search,
+    html.dark #app #history-search {
+      background-color: rgba(20, 27, 23, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    #app #sales-search:focus,
+    #app #manage-search:focus,
+    #app #history-search:focus {
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2.5px rgba(0, 109, 59, 0.24);
+    }
+    html.dark #app #sales-search:focus,
+    html.dark #app #manage-search:focus,
+    html.dark #app #history-search:focus {
+      background-color: rgba(27, 36, 31, 0.98);
+      border-color: rgba(94, 230, 160, 0.48);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    }
+
+    /* Tombol, Stepper, Alert & Switch */
+    .btn-primary {
+      border-radius: 14px;
+      min-height: 48px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(0, 109, 59, 0.22);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark .btn-primary {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), 0 0 18px rgba(16, 185, 129, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .btn-primary:disabled {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.08);
+      color: rgba(0, 0, 0, 0.36);
+      box-shadow: none;
+    }
+    html.dark .btn-primary:disabled {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.05);
+      color: rgba(235, 245, 239, 0.32);
+      box-shadow: none;
+    }
+    #delete-btn {
+      border-radius: 14px;
+      font-weight: 600;
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #delete-btn:active {
+      transform: scale(0.96);
+    }
+    #categories-btn,
+    #add-btn {
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #add-btn {
+      box-shadow: 0 4px 14px rgba(0, 109, 59, 0.24);
+    }
+    html.dark #add-btn {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      border: 1px solid rgba(110, 231, 183, 0.26);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    #categories-btn:active,
+    #add-btn:active {
+      transform: scale(0.95);
+    }
+    #logout-btn {
+      border: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    html.dark #logout-btn {
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #eef5f0;
+      box-shadow: none;
+    }
+    #logout-btn:active {
+      transform: scale(0.92);
+    }
+    [role="alert"],
+    #forgot-notice {
+      border-radius: 14px;
+      font-weight: 500;
+    }
+    .step {
+      border: 0;
+      box-shadow: none;
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .step:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+    .step[data-dec] {
+      background-color: rgba(0, 0, 0, 0.075);
+    }
+    html.dark .step[data-dec] {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #eef5f0;
+    }
+    html.dark .step[data-inc]:disabled {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.3);
+      border-color: transparent;
+    }
+    .switch {
+      border: 0;
+      transition: background-color 0.22s ease;
+    }
+    html.dark .switch {
+      background-color: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html.dark .switch[aria-checked="true"] {
+      background-color: #16a360;
+      border-color: rgba(110, 231, 183, 0.36);
+    }
+    .switch span {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: all 0.24s cubic-bezier(0.26, 1.25, 0.4, 1);
+    }
+    html.dark .switch span {
+      background-color: #ffffff;
+    }
+
+    /* Segmented Control: Gaya Tampilan (HD / Normal) */
+    .style-seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background-color: rgba(0, 0, 0, 0.055);
+    }
+    html.dark .style-seg-group {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .style-seg {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #46504a;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    html.dark .style-seg {
+      color: #9bb0a3;
+    }
+    .style-seg[aria-pressed="true"] {
+      background-color: #006d3b;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 109, 59, 0.22);
+    }
+    html.dark .style-seg[aria-pressed="true"] {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .style-seg:active {
+      transform: scale(0.96);
+    }
+
+    /* Filter Chip, Segmented Control & Date Badge */
+    #app .chip {
+      border: 0;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #app .chip:not(.chip-on) {
+      background-color: rgba(0, 0, 0, 0.055);
+      font-weight: 500;
+    }
+    html.dark #app .chip:not(.chip-on) {
+      background-color: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #c5d5cb;
+    }
+    #app .chip.chip-on {
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(0, 109, 59, 0.22);
+    }
+    html.dark #app .chip.chip-on {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    #app .chip:active {
+      transform: scale(0.94);
+    }
+    #tab-home div[role="group"][aria-label="Pilih bentuk grafik"] {
+      background-color: rgba(0, 0, 0, 0.055);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+    html.dark #tab-home div[role="group"][aria-label="Pilih bentuk grafik"] {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    #app .seg {
+      border: 0;
+      border-radius: 10px;
+      min-height: 38px;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    #app .seg:not(.chip-on) {
+      background-color: transparent;
+      font-weight: 500;
+    }
+    html.dark #app .seg:not(.chip-on) {
+      color: #9bb0a3;
+    }
+    #app .seg.chip-on {
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    html.dark #app .seg.chip-on {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    #app .seg:active {
+      transform: scale(0.96);
+    }
+
+    /* Grafik, Katalog Penjualan, Laporan & Pengaturan */
+    #chart-bars > div > div {
+      border-radius: 8px 8px 3px 3px;
+      transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark #chart-bars > div > div.bg-secondary-container {
+      background-color: rgba(94, 230, 160, 0.2);
+      border: 1px solid rgba(94, 230, 160, 0.14);
+      border-bottom: 0;
+    }
+    html.dark #chart-bars > div > div.bg-primary {
+      background: linear-gradient(180deg, #34d399 0%, #0f7847 100%);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.24);
+    }
+    html.dark #chart-bars svg.text-primary {
+      color: #5ee6a0;
+    }
+    html.dark #chart-bars svg path.fill-secondary-container {
+      fill: #34d399;
+      fill-opacity: 0.2;
+    }
+    html.dark #chart-bars span.rounded-full.border-primary {
+      border-color: #5ee6a0;
+    }
+    html.dark #chart-bars span.bg-surface-container-lowest {
+      background-color: #141b17;
+    }
+    html.dark #chart-bars span.bg-primary {
+      background-color: #5ee6a0;
+      box-shadow: 0 0 10px rgba(94, 230, 160, 0.65);
+    }
+    html.dark #chart-bars span[style*="text-shadow"] {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 6px rgba(10, 15, 12, 0.95) !important;
+    }
+    #top-list .bg-surface-container-low {
+      background-color: rgba(0, 0, 0, 0.055);
+    }
+    html.dark #top-list .bg-surface-container-low {
+      background-color: rgba(255, 255, 255, 0.09);
+    }
+    html.dark #top-list .bg-primary {
+      background: linear-gradient(90deg, #0f7847 0%, #34d399 100%);
+    }
+    #sales-list article {
+      border-width: 1.5px;
+      border-style: solid;
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.025);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    #sales-list article.border-outline-variant {
+      border-color: transparent;
+    }
+    html.dark #sales-list article {
+      background-color: rgba(20, 27, 23, 0.94);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+    html.dark #sales-list article.border-outline-variant {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark #sales-list article.border-primary {
+      border-color: rgba(94, 230, 160, 0.65);
+      background-color: rgba(22, 54, 38, 0.55);
+    }
+    #tab-report section[aria-label="Pilih tanggal laporan"] button[data-date-shift] {
+      border: 0;
+      background-color: rgba(0, 0, 0, 0.05);
+      transition: transform 0.14s ease;
+    }
+    html.dark #tab-report section[aria-label="Pilih tanggal laporan"] button[data-date-shift] {
+      background-color: rgba(255, 255, 255, 0.09);
+      color: #eef5f0;
+    }
+    #tab-report section[aria-label="Pilih tanggal laporan"] button[data-date-shift]:active {
+      transform: scale(0.9);
+    }
+    #history-list button.card,
+    #methods-row,
+    #backup-row,
+    #date-btn {
+      transition: background-color 0.15s ease, transform 0.14s ease;
+    }
+    #methods-row:active,
+    #backup-row:active,
+    #date-btn:active {
+      background-color: rgba(0, 0, 0, 0.035);
+    }
+    html.dark #methods-row:active,
+    html.dark #backup-row:active,
+    html.dark #date-btn:active {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    #tab-settings header .w-12.h-12 {
+      border: 0;
+      box-shadow: 0 4px 12px rgba(0, 109, 59, 0.14);
+    }
+    html.dark #tab-settings header .w-12.h-12 {
+      border: 1px solid rgba(94, 230, 160, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ---------- Navigasi Bawah: iOS Liquid Glass Dock (Anti-Stuck :has()) ---------- */
+    nav[aria-label="Navigasi utama"] {
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      width: calc(100% - 24px);
+      max-width: 448px;
+      padding: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(235, 240, 237, 0.72) 0%, rgba(226, 233, 229, 0.78) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.14),
+        0 2px 8px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 0 0 0.5px rgba(0, 0, 0, 0.07);
+    }
+    html.dark nav[aria-label="Navigasi utama"] {
+      background: linear-gradient(180deg, rgba(28, 37, 32, 0.68) 0%, rgba(16, 22, 19, 0.8) 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 0 0 0.5px rgba(0, 0, 0, 0.5);
+    }
+    nav[aria-label="Navigasi utama"] .nav-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: stretch;
+    }
+    /* Kapsul Aktif Yang Meluncur (Sliding Glass Lens + CSS :has() lock) */
+    #nav-slider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 20%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.42s cubic-bezier(0.26, 1.22, 0.4, 1);
+      will-change: transform;
+    }
+    .nav-track:has([data-tab="home"].nav-on) #nav-slider {
+      transform: translate3d(0%, 0, 0) !important;
+    }
+    .nav-track:has([data-tab="sales"].nav-on) #nav-slider {
+      transform: translate3d(100%, 0, 0) !important;
+    }
+    .nav-track:has([data-tab="products"].nav-on) #nav-slider {
+      transform: translate3d(200%, 0, 0) !important;
+    }
+    .nav-track:has([data-tab="report"].nav-on) #nav-slider {
+      transform: translate3d(300%, 0, 0) !important;
+    }
+    .nav-track:has([data-tab="settings"].nav-on) #nav-slider {
+      transform: translate3d(400%, 0, 0) !important;
+    }
+    #nav-slider .nav-slider-pill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(212, 242, 222, 0.96) 100%);
+      border: 1.5px solid rgba(0, 109, 59, 0.24);
+      box-shadow:
+        0 4px 14px rgba(0, 109, 59, 0.18),
+        0 1px 3px rgba(0, 0, 0, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 2px rgba(0, 109, 59, 0.1);
+      transform-origin: center;
+      will-change: transform;
+    }
+    html.dark #nav-slider .nav-slider-pill {
+      background: linear-gradient(180deg, rgba(94, 230, 160, 0.28) 0%, rgba(16, 185, 129, 0.14) 100%);
+      border: 1.5px solid rgba(126, 240, 181, 0.45);
+      box-shadow:
+        0 4px 16px rgba(16, 185, 129, 0.2),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 2px rgba(94, 230, 160, 0.14);
+    }
+    @keyframes liquidStretch {
+      0% { transform: scaleX(1) scaleY(1); }
+      32% { transform: scaleX(1.16) scaleY(0.92); }
+      68% { transform: scaleX(0.96) scaleY(1.04); }
+      100% { transform: scaleX(1) scaleY(1); }
+    }
+    #nav-slider .nav-slider-pill.is-stretching {
+      animation: liquidStretch 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Item Navigasi */
+    nav[aria-label="Navigasi utama"] .nav-item {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 2px 7px;
+      min-height: 54px;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent !important;
+      color: #46504a;
+      transition: color 0.22s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    html.dark nav[aria-label="Navigasi utama"] .nav-item {
+      color: rgba(226, 238, 231, 0.64);
+    }
+    nav[aria-label="Navigasi utama"] .nav-item:active {
+      transform: scale(0.92);
+    }
+    nav[aria-label="Navigasi utama"] .nav-item.nav-on {
+      color: #006d3b;
+    }
+    html.dark nav[aria-label="Navigasi utama"] .nav-item.nav-on {
+      color: #8cf2bc;
+    }
+    nav[aria-label="Navigasi utama"] .nav-item .nav-pill,
+    nav[aria-label="Navigasi utama"] .nav-item.nav-on .nav-pill {
+      width: auto;
+      height: 22px;
+      min-width: 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+    }
+    nav[aria-label="Navigasi utama"] .nav-item .nav-pill svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.24s cubic-bezier(0.26, 1.32, 0.4, 1);
+    }
+    @keyframes navIconPop {
+      0% { transform: scale(0.84); }
+      52% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    nav[aria-label="Navigasi utama"] .nav-item.nav-on .nav-pill svg {
+      animation: navIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    nav[aria-label="Navigasi utama"] .nav-item .text-label-md {
+      font-size: 10.5px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      font-weight: 500;
+      white-space: nowrap;
+      color: inherit;
+    }
+    nav[aria-label="Navigasi utama"] .nav-item.nav-on .text-label-md {
+      font-weight: 650;
+    }
+
+    /* ---------- Semua Floating Bottom Sheet (.sheet) + Blur ---------- */
+    @keyframes backdropFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(0, 0, 0, 0.32);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      backdrop-filter: blur(10px) saturate(130%);
+      padding: 16px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+    html.dark .sheet {
+      background-color: rgba(3, 6, 4, 0.56);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    .sheet:not([hidden]) {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: backdropFade 0.2s ease;
+    }
+    @keyframes iosSheetUp {
+      0% { opacity: 0; transform: translateY(34px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet .sheet-panel {
+      width: 100%;
+      max-width: 456px;
+      max-height: calc(100vh - 36px);
+      max-height: calc(100dvh - 36px);
+      margin: 0;
+      padding: 10px 18px 18px;
+      border: 0;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.24);
+      animation: iosSheetUp 0.3s cubic-bezier(0.22, 1.08, 0.36, 1);
+    }
+    html.dark .sheet .sheet-panel {
+      background-color: rgba(20, 27, 23, 0.88);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .sheet .sheet-panel::before {
+      content: "";
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      margin: 0 auto 2px;
+      background-color: rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+    html.dark .sheet .sheet-panel::before {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+    .sheet .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+    .sheet .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 0;
+      background-color: rgba(0, 0, 0, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    html.dark .sheet .sheet-close {
+      background-color: rgba(255, 255, 255, 0.11);
+      color: #dce8e0;
+    }
+    .sheet .sheet-close:active {
+      transform: scale(0.9);
+    }
+    .sheet .card,
+    #detail-items {
+      border: 0;
+      border-radius: 16px;
+      box-shadow: none;
+      background-color: rgba(0, 0, 0, 0.035);
+    }
+    html.dark .sheet .card,
+    html.dark #detail-items {
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: none;
+      background-color: rgba(255, 255, 255, 0.055);
+    }
+    #detail-sheet .bg-surface-container-low,
+    #checkout-sheet .checkout-total-box {
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    html.dark #detail-sheet .bg-surface-container-low,
+    html.dark #checkout-sheet .checkout-total-box {
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Detail Khusus Sheet Input Penjualan */
+    #checkout-sheet #pick-list {
+      gap: 8px;
+      max-height: 32vh;
+    }
+    #checkout-sheet #pick-list article {
+      border-width: 1.5px;
+      border-style: solid;
+      border-radius: 16px;
+      box-shadow: none;
+      background-color: rgba(0, 0, 0, 0.035);
+      padding: 12px 14px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    #checkout-sheet #pick-list article.border-outline-variant {
+      border-color: transparent;
+    }
+    html.dark #checkout-sheet #pick-list article {
+      background-color: rgba(255, 255, 255, 0.055);
+    }
+    html.dark #checkout-sheet #pick-list article.border-outline-variant {
+      border-color: rgba(255, 255, 255, 0.05);
+    }
+    html.dark #checkout-sheet #pick-list article.border-primary {
+      border-color: rgba(94, 230, 160, 0.65);
+      background-color: rgba(22, 54, 38, 0.58);
+    }
+    #checkout-sheet #pay-methods {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background-color: rgba(0, 0, 0, 0.055);
+    }
+    html.dark #checkout-sheet #pay-methods {
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    #checkout-sheet #pay-methods button {
+      flex: 1;
+      border: 0;
+      border-radius: 10px;
+      min-height: 40px;
+      box-shadow: none;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+    }
+    #checkout-sheet #pay-methods button[aria-pressed="false"] {
+      background-color: transparent;
+      font-weight: 500;
+    }
+    html.dark #checkout-sheet #pay-methods button[aria-pressed="false"] {
+      color: #a0b4a8;
+    }
+    #checkout-sheet #pay-methods button[aria-pressed="true"] {
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+    html.dark #checkout-sheet #pay-methods button[aria-pressed="true"] {
+      background: linear-gradient(180deg, #16985b 0%, #0f7847 100%);
+      color: #f6fff9;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    #checkout-sheet #pay-methods button:active {
+      transform: scale(0.96);
+    }
+    #checkout-sheet #confirm-pay-btn {
+      min-height: 50px;
+    }
+
+    /* ---------- Popup Alert: Transaksi Berhasil + Blur ---------- */
+    #success-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(0, 0, 0, 0.32);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      backdrop-filter: blur(10px) saturate(130%);
+      padding: 0 24px;
+    }
+    html.dark #success-modal {
+      background-color: rgba(3, 6, 4, 0.56);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    #success-modal:not([hidden]) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: backdropFade 0.18s ease;
+    }
+    @keyframes iosPopIn {
+      0% { opacity: 0; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    #success-modal .success-modal-card {
+      width: 100%;
+      max-width: 290px;
+      border-radius: 20px;
+      padding: 22px 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+      animation: iosPopIn 0.24s cubic-bezier(0.2, 1.08, 0.36, 1);
+      overflow: hidden;
+    }
+    html.dark #success-modal .success-modal-card {
+      background-color: rgba(20, 27, 23, 0.88);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    #success-modal .success-modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.dark #success-modal .success-modal-icon {
+      background-color: rgba(52, 211, 153, 0.16);
+      color: #5ee6a0;
+      border: 1px solid rgba(94, 230, 160, 0.28);
+    }
+    #success-modal .success-modal-divider {
+      width: calc(100% + 40px);
+      margin: 8px -20px 0;
+      height: 1px;
+    }
+    html.dark #success-modal .success-modal-divider,
+    html.dark #success-modal .success-modal-vdivider {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    #success-modal .success-modal-actions {
+      width: calc(100% + 40px);
+      margin: 0 -20px;
+      display: flex;
+      align-items: stretch;
+    }
+    #success-modal .success-modal-vdivider {
+      width: 1px;
+      flex-shrink: 0;
+    }
+    #success-modal .success-modal-actions button {
+      flex: 1;
+      min-height: 48px;
+      padding: 0 8px;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-size: 15px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    #success-modal #success-modal-again {
+      font-weight: 500;
+    }
+    html.dark #success-modal #success-modal-again {
+      color: #c2d2c8;
+    }
+    #success-modal #success-modal-ok {
+      font-weight: 600;
+    }
+    html.dark #success-modal #success-modal-ok {
+      color: #5ee6a0;
+    }
+    #success-modal .success-modal-actions button:active {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+    html.dark #success-modal .success-modal-actions button:active {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ---------- Mode Normal (html.ui-plain): Tanpa Blur & Ringan ---------- */
+    html.ui-plain body,
+    html.ui-plain #app,
+    html.ui-plain #screen-login {
+      background-image: none;
+    }
+    html.dark.ui-plain body,
+    html.dark.ui-plain #app,
+    html.dark.ui-plain #screen-login {
+      background-color: #0c120e;
+      background-image: none;
+    }
+    html.ui-plain #app .tab,
+    html.ui-plain #nav-slider,
+    html.ui-plain #nav-slider .nav-slider-pill {
+      will-change: auto;
+    }
+    html.ui-plain .tab.tab-enter-right,
+    html.ui-plain .tab.tab-enter-left,
+    html.ui-plain .tab.tab-enter-fade {
+      animation: tabEnterPlain 0.12s ease-out;
+    }
+    html.ui-plain #app .card {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    html.dark.ui-plain #app .card {
+      background-color: #141b17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+    html.ui-plain #sales-list article {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+    html.dark.ui-plain #sales-list article {
+      background-color: #141b17;
+      box-shadow: none;
+    }
+    html.ui-plain #screen-login header > div:first-child,
+    html.ui-plain #screen-login > section > div,
+    html.ui-plain #tab-settings header .w-12.h-12,
+    html.ui-plain #logout-btn {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+    }
+    html.dark.ui-plain #screen-login header > div:first-child {
+      background: #0c5a37;
+      box-shadow: none;
+    }
+    html.dark.ui-plain #screen-login > section > div {
+      background-color: #141b17;
+      box-shadow: none;
+    }
+    html.ui-plain #tab-home article.bg-primary {
+      background-image: none;
+      box-shadow: 0 2px 8px rgba(0, 109, 59, 0.14);
+    }
+    html.dark.ui-plain #tab-home article.bg-primary {
+      background: #0c5a37;
+      border: 1px solid rgba(94, 230, 160, 0.22);
+      box-shadow: none;
+    }
+    html.ui-plain #cart-bar:not([hidden]) {
+      animation: none;
+    }
+    html.ui-plain #cart-bar > div {
+      background-image: none;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+    html.dark.ui-plain #cart-bar > div {
+      background: #0c5a37;
+      border: 1px solid rgba(94, 230, 160, 0.28);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    }
+    html.ui-plain .btn-primary,
+    html.ui-plain #add-btn,
+    html.ui-plain #categories-btn,
+    html.ui-plain #app .chip.chip-on,
+    html.ui-plain #app .seg.chip-on,
+    html.ui-plain #checkout-sheet #pay-methods button[aria-pressed="true"],
+    html.ui-plain .style-seg[aria-pressed="true"] {
+      box-shadow: none;
+    }
+    html.dark.ui-plain .btn-primary,
+    html.dark.ui-plain #add-btn,
+    html.dark.ui-plain #app .chip.chip-on,
+    html.dark.ui-plain #app .seg.chip-on,
+    html.dark.ui-plain #checkout-sheet #pay-methods button[aria-pressed="true"],
+    html.dark.ui-plain .style-seg[aria-pressed="true"] {
+      background: #148450;
+      box-shadow: none;
+    }
+    html.ui-plain .style-seg,
+    html.ui-plain #app .chip,
+    html.ui-plain #app .seg,
+    html.ui-plain #checkout-sheet #pay-methods button {
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    html.ui-plain #chart-bars > div > div {
+      transition: none;
+      box-shadow: none;
+    }
+    html.dark.ui-plain #chart-bars > div > div.bg-primary {
+      background: #23a86b;
+    }
+    html.dark.ui-plain #chart-bars span.bg-primary {
+      box-shadow: none;
+    }
+    html.ui-plain .switch span {
+      transition: all 0.14s ease-out;
+    }
+
+    /* Dock Bawah Mode Normal */
+    html.ui-plain nav[aria-label="Navigasi utama"] {
+      background: #f4f7f5;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.09);
+    }
+    html.dark.ui-plain nav[aria-label="Navigasi utama"] {
+      background: #141b17;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+    html.ui-plain #nav-slider {
+      transition: transform 0.18s ease-out;
+    }
+    html.ui-plain #nav-slider .nav-slider-pill {
+      background: #ffffff;
+      border: 1.5px solid rgba(0, 109, 59, 0.28);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    html.dark.ui-plain #nav-slider .nav-slider-pill {
+      background: #1d3c2b;
+      border: 1px solid rgba(94, 230, 160, 0.38);
+      box-shadow: none;
+    }
+    html.ui-plain #nav-slider .nav-slider-pill.is-stretching,
+    html.ui-plain nav[aria-label="Navigasi utama"] .nav-item.nav-on .nav-pill svg {
+      animation: none;
+    }
+    html.ui-plain nav[aria-label="Navigasi utama"] .nav-item .nav-pill svg {
+      transition: none;
+    }
+
+    /* Sheet & Popup Mode Normal */
+    html.ui-plain .sheet,
+    html.ui-plain #success-modal {
+      background-color: rgba(0, 0, 0, 0.44);
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    html.dark.ui-plain .sheet,
+    html.dark.ui-plain #success-modal {
+      background-color: rgba(0, 0, 0, 0.62);
+    }
+    html.ui-plain .sheet:not([hidden]),
+    html.ui-plain #success-modal:not([hidden]) {
+      animation: backdropFade 0.12s ease-out;
+    }
+    html.ui-plain .sheet .sheet-panel,
+    html.ui-plain #success-modal .success-modal-card {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+      animation: tabEnterPlain 0.14s ease-out;
+    }
+    html.dark.ui-plain .sheet .sheet-panel,
+    html.dark.ui-plain #success-modal .success-modal-card {
+      background-color: #151c18;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+  </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
 
@@ -121,8 +1409,8 @@
   <section id="tab-home" class="tab flex flex-col pb-28">
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-2xs">
       <h1 class="font-headline text-headline-lg-mobile">Beranda</h1>
-      <span class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="date-text"></span></span>
     </header>
+
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
       <div class="flex items-center gap-gutter-2xs" role="group" aria-label="Pilih periode ringkasan">
         <button type="button" data-period="today" class="chip">Hari Ini</button>
@@ -176,12 +1464,9 @@
 
   <!-- PENJUALAN -->
   <section id="tab-sales" class="tab flex flex-col pb-48" hidden>
-    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-start justify-between gap-gutter-2xs">
-      <div class="flex flex-col gap-gutter-xs">
-        <h1 class="font-headline text-headline-lg-mobile">Input Penjualan</h1>
-        <p class="text-body-md text-on-surface-variant">Pilih produk dari katalog untuk mencatat transaksi masuk.</p>
-      </div>
-      <span class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="date-text"></span></span>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg-mobile">Input Penjualan</h1>
+      <p class="text-body-md text-on-surface-variant">Pilih produk dari katalog untuk mencatat transaksi masuk.</p>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
       <section class="flex flex-col gap-gutter-sm">
@@ -198,16 +1483,16 @@
 
   <!-- PRODUK -->
   <section id="tab-products" class="tab flex flex-col pb-28" hidden>
-    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-sm">
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-sm">
       <div class="flex flex-col gap-gutter-xs">
         <h1 class="font-headline text-headline-lg-mobile">Kelola Produk</h1>
         <p id="product-count" class="text-body-md text-on-surface-variant tabular-nums"></p>
       </div>
-      <div class="flex items-center gap-gutter-2xs shrink-0">
-        <button id="categories-btn" type="button" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
+      <div class="grid grid-cols-2 gap-gutter-2xs">
+        <button id="categories-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-label-lg shadow-sm active:scale-[0.98]">
           <i data-i="category" class="w-[18px] h-[18px]"></i><span>Kategori</span>
         </button>
-        <button id="add-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shrink-0 shadow-sm active:scale-[0.98]">
+        <button id="add-btn" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shadow-sm active:scale-[0.98]">
           <i data-i="add_circle" class="w-[18px] h-[18px]"></i><span>Tambah</span>
         </button>
       </div>
@@ -231,12 +1516,9 @@
 
   <!-- LAPORAN -->
   <section id="tab-report" class="tab flex flex-col pb-28" hidden>
-    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-start justify-between gap-gutter-2xs">
-      <div class="flex flex-col gap-gutter-xs">
-        <h1 class="font-headline text-headline-lg-mobile">Laporan</h1>
-        <p class="text-body-md text-on-surface-variant">Pilih tanggal untuk melihat hasil penjualan.</p>
-      </div>
-      <button type="button" data-report-today class="date-badge"><span class="w-2 h-2 rounded-full bg-primary"></span><span>Hari Ini</span></button>
+    <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg-mobile">Laporan</h1>
+      <p class="text-body-md text-on-surface-variant">Pilih tanggal untuk melihat hasil penjualan.</p>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
       <section aria-label="Pilih tanggal laporan" class="card p-gutter-xs flex items-center justify-between gap-gutter-2xs">
@@ -291,14 +1573,10 @@
       <button type="button" id="logout-btn" aria-label="Keluar akun" class="w-10 h-10 rounded-full bg-surface-container-lowest border border-outline-variant/70 flex items-center justify-center shadow-sm shrink-0"><i data-i="logout" class="w-5 h-5"></i></button>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
-      <section class="grid grid-cols-2 gap-gutter-sm">
+      <section class="grid grid-cols-1 gap-gutter-sm">
         <div class="card p-gutter-sm flex items-center gap-gutter-2xs">
           <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0"><i data-i="storefront" class="w-[18px] h-[18px]"></i></span>
           <div class="flex flex-col min-w-0"><span class="text-label-md truncate">Pemilik Toko</span><span id="store-address" class="text-label-sm text-on-surface-variant truncate"></span></div>
-        </div>
-        <div class="card p-gutter-sm flex items-center gap-gutter-2xs">
-          <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0"><i data-i="verified_user" class="w-[18px] h-[18px]"></i></span>
-          <div class="flex flex-col min-w-0"><span class="text-label-md truncate">Akun Aktif</span><span class="text-label-sm text-on-surface-variant truncate">Kasir &amp; Admin</span></div>
         </div>
       </section>
 
@@ -310,6 +1588,16 @@
           <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col"><span class="text-title-md">Mode Gelap</span><span class="text-body-md text-on-surface-variant">Ubah tampilan ke mode gelap</span></div>
             <button type="button" role="switch" data-setting="darkMode" aria-label="Mode Gelap" class="switch"><span></span></button>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="text-title-md">Gaya Tampilan</span>
+              <span id="ui-style-desc" class="text-body-md text-on-surface-variant">HD aktif · efek blur &amp; animasi penuh</span>
+            </div>
+            <div id="ui-style-picker" class="style-seg-group" role="group" aria-label="Pilih gaya tampilan">
+              <button type="button" data-ui-style="glass" aria-pressed="true" class="style-seg">HD</button>
+              <button type="button" data-ui-style="plain" aria-pressed="false" class="style-seg">Normal</button>
+            </div>
           </div>
         </div>
       </section>
@@ -378,9 +1666,10 @@
     </div>
   </div>
 
-  <!-- Navigasi bawah -->
-  <nav aria-label="Navigasi utama" class="kb-hide fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[448px] z-30 bg-surface-container-lowest border border-outline-variant/70 rounded-full shadow-lg px-1.5 py-1.5">
-    <div class="grid grid-cols-5 items-center">
+  <!-- Navigasi bawah (Liquid Glass Dock) -->
+  <nav aria-label="Navigasi utama" class="kb-hide fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[448px] z-30 rounded-full">
+    <div id="nav-track" class="nav-track">
+      <span id="nav-slider" aria-hidden="true"><span class="nav-slider-pill"></span></span>
       <button type="button" data-tab="home" data-icon="home" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Beranda</span></button>
       <button type="button" data-tab="sales" data-icon="point_of_sale" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Penjualan</span></button>
       <button type="button" data-tab="products" data-icon="inventory_2" class="nav-item"><span class="nav-pill"><i class="w-5 h-5"></i></span><span class="text-label-md">Produk</span></button>
@@ -389,8 +1678,8 @@
     </div>
   </nav>
 
-  <!-- Sheet: Konfirmasi Penjualan -->
-  <div id="checkout-sheet" hidden class="sheet">
+  <!-- Sheet: Konfirmasi / Input Penjualan -->
+  <div id="checkout-sheet" hidden class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
     <div class="sheet-panel">
       <div class="sheet-head">
         <h2 id="checkout-title" class="font-headline text-headline-md">Konfirmasi Penjualan</h2>
@@ -402,20 +1691,38 @@
           <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
           <input id="pick-search" type="search" placeholder="Cari nama atau kode produk..." class="field pl-11">
         </label>
-        <div id="pick-list" class="flex flex-col gap-gutter-2xs max-h-[36vh] overflow-y-auto"></div>
+        <div id="pick-list" class="flex flex-col overflow-y-auto"></div>
       </div>
-      <div class="bg-surface-container-low rounded-md p-gutter-sm flex items-center justify-between">
+      <div class="checkout-total-box bg-surface-container-low flex items-center justify-between">
         <span class="text-body-md text-on-surface-variant">Total Pembayaran</span>
         <span id="modal-total" class="font-headline text-headline-lg-mobile text-primary tabular-nums"></span>
       </div>
       <div id="pay-section" class="flex flex-col gap-gutter-2xs">
-        <span class="text-label-md">Metode Pembayaran</span>
-        <div id="pay-methods" class="grid grid-cols-3 gap-gutter-2xs"></div>
-      </div>
-      <div id="sale-success" hidden role="status" class="bg-secondary-container text-on-secondary-container rounded-md p-gutter-sm flex items-center gap-gutter-2xs">
-        <i data-i="check_circle-fill" class="w-5 h-5 text-primary"></i><span class="text-label-md">Penjualan berhasil dicatat!</span>
+        <span class="text-label-md text-on-surface-variant">Metode Pembayaran</span>
+        <div id="pay-methods" role="group" aria-label="Pilih metode pembayaran"></div>
       </div>
       <button id="confirm-pay-btn" type="button" class="btn-primary w-full">Catat Transaksi</button>
+    </div>
+  </div>
+
+  <!-- Popup: Transaksi Berhasil -->
+  <div id="success-modal" hidden role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
+    <div class="success-modal-card bg-surface-container-lowest">
+      <div class="success-modal-icon bg-secondary-container text-primary">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5"></path>
+        </svg>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h3 id="success-modal-title" class="font-headline text-headline-md text-on-surface">Transaksi Berhasil</h3>
+        <p id="success-modal-text" class="text-body-md text-on-surface-variant">Penjualan berhasil dicatat.</p>
+      </div>
+      <div class="success-modal-divider bg-outline-variant"></div>
+      <div class="success-modal-actions">
+        <button id="success-modal-again" type="button" class="text-on-surface-variant">Catat Lagi</button>
+        <div class="success-modal-vdivider bg-outline-variant" aria-hidden="true"></div>
+        <button id="success-modal-ok" type="button" class="text-primary">OK</button>
+      </div>
     </div>
   </div>
 
@@ -534,5 +1841,63 @@
 
 <script src="icons.js"></script>
 <script src="app.js"></script>
+<script>
+  (function () {
+    var KEY = 'rekit_ui_style';
+    var root = document.documentElement;
+    var picker = document.getElementById('ui-style-picker');
+    var desc = document.getElementById('ui-style-desc');
+
+    function applyStyle(mode) {
+      var isPlain = mode === 'plain';
+      root.classList.toggle('ui-plain', isPlain);
+      if (desc) {
+        desc.textContent = isPlain
+          ? 'Normal aktif · tanpa blur & lebih ringan'
+          : 'HD aktif · efek blur & animasi penuh';
+      }
+      if (picker) {
+        var btns = picker.querySelectorAll('[data-ui-style]');
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute('data-ui-style') === (isPlain ? 'plain' : 'glass');
+          btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+      }
+    }
+
+    var saved = 'glass';
+    try {
+      if (localStorage.getItem(KEY) === 'plain') saved = 'plain';
+    } catch (e) {}
+    applyStyle(saved);
+
+    if (picker) {
+      picker.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('[data-ui-style]') : null;
+        if (!btn) return;
+        var mode = btn.getAttribute('data-ui-style') === 'plain' ? 'plain' : 'glass';
+        try { localStorage.setItem(KEY, mode); } catch (e) {}
+        applyStyle(mode);
+      });
+    }
+
+    var navTrack = document.getElementById('nav-track');
+    var pill = document.querySelector('#nav-slider .nav-slider-pill');
+    if (navTrack && pill) {
+      var activeNav = navTrack.querySelector('.nav-item.nav-on');
+      var lastTab = activeNav ? activeNav.getAttribute('data-tab') : '';
+      navTrack.addEventListener('click', function (ev) {
+        var item = ev.target.closest ? ev.target.closest('.nav-item') : null;
+        if (!item) return;
+        var tab = item.getAttribute('data-tab');
+        if (root.classList.contains('ui-plain') || tab === lastTab) return;
+        lastTab = tab;
+        pill.classList.remove('is-stretching');
+        void pill.offsetWidth;
+        pill.classList.add('is-stretching');
+      });
+    }
+  })();
+</script>
 </body>
 </html>

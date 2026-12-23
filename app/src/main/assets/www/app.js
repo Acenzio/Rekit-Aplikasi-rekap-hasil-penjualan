@@ -84,7 +84,7 @@
     return null;
   }
 
-  var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Tunai', editId: null, saving: false, deleteArmed: false, picking: false, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
+  var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Tunai', editId: null, saving: false, deleteArmed: false, picking: false, lastPicking: true, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
 
   /* ---------- Ringkasan ---------- */
   function range(period, now) {
@@ -398,24 +398,24 @@
   }
 
   function saleCard(p) {
-      var qty = db.cart[p.id] || 0;
-      var out = db.settings.useStock && p.stock === 0;
-      var low = db.settings.useStock && !out && db.settings.lowWarn && p.stock <= LOW;
-      var stockText = db.settings.useStock ? (out ? 'Stok Habis' : (low ? 'Sisa ' + p.stock : 'Stok ' + p.stock)) : '';
-      var color = out ? 'text-error' : (low ? 'text-warning' : 'text-on-surface-variant');
-      var full = db.settings.useStock && qty >= p.stock;
-      return '<article class="' + (qty ? 'border-primary' : 'border-outline-variant') + ' bg-surface-container-lowest border rounded-xl p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-sm">' +
-        '<div class="flex flex-col gap-0.5 min-w-0"><div class="flex items-center gap-gutter-2xs">' +
-        '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums">' + esc(p.sku) + '</span>' +
-        (stockText ? '<span class="text-label-sm tabular-nums ' + color + '">' + stockText + '</span>' : '') + '</div>' +
-        '<h3 class="text-title-md">' + esc(p.name) + '</h3>' +
-        '<span class="text-label-lg text-primary tabular-nums">' + rp(p.price) + '</span></div>' +
-        '<div class="flex items-center gap-gutter-2xs shrink-0">' +
-        (qty ? '<button type="button" data-dec="' + p.id + '" aria-label="Kurangi ' + esc(p.name) + '" class="step bg-surface-container-low border border-outline-variant">' + icon('remove', 'w-5 h-5') + '</button>' +
-          '<span class="w-6 text-center text-title-md tabular-nums">' + qty + '</span>' : '') +
-        '<button type="button" data-inc="' + p.id + '"' + (full ? ' disabled' : '') + ' aria-label="Tambah ' + esc(p.name) + '" class="step ' +
-        (full ? 'bg-surface-container text-on-surface-variant opacity-50' : 'bg-secondary-container text-on-secondary-container border border-outline-variant') + '">' + icon('add', 'w-5 h-5') + '</button>' +
-        '</div></article>';
+    var qty = db.cart[p.id] || 0;
+    var out = db.settings.useStock && p.stock === 0;
+    var low = db.settings.useStock && !out && db.settings.lowWarn && p.stock <= LOW;
+    var stockText = db.settings.useStock ? (out ? 'Stok Habis' : (low ? 'Sisa ' + p.stock : 'Stok ' + p.stock)) : '';
+    var color = out ? 'text-error' : (low ? 'text-warning' : 'text-on-surface-variant');
+    var full = db.settings.useStock && qty >= p.stock;
+    return '<article class="' + (qty ? 'border-primary' : 'border-outline-variant') + ' bg-surface-container-lowest border rounded-xl p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-sm">' +
+      '<div class="flex flex-col gap-0.5 min-w-0"><div class="flex items-center gap-gutter-2xs">' +
+      '<span class="font-mono text-mono-md text-on-surface-variant tabular-nums">' + esc(p.sku) + '</span>' +
+      (stockText ? '<span class="text-label-sm tabular-nums ' + color + '">' + stockText + '</span>' : '') + '</div>' +
+      '<h3 class="text-title-md">' + esc(p.name) + '</h3>' +
+      '<span class="text-label-lg text-primary tabular-nums">' + rp(p.price) + '</span></div>' +
+      '<div class="flex items-center gap-gutter-2xs shrink-0">' +
+      (qty ? '<button type="button" data-dec="' + p.id + '" aria-label="Kurangi ' + esc(p.name) + '" class="step bg-surface-container-low border border-outline-variant">' + icon('remove', 'w-5 h-5') + '</button>' +
+        '<span class="w-6 text-center text-title-md tabular-nums">' + qty + '</span>' : '') +
+      '<button type="button" data-inc="' + p.id + '"' + (full ? ' disabled' : '') + ' aria-label="Tambah ' + esc(p.name) + '" class="step ' +
+      (full ? 'bg-surface-container text-on-surface-variant opacity-50' : 'bg-secondary-container text-on-secondary-container border border-outline-variant') + '">' + icon('add', 'w-5 h-5') + '</button>' +
+      '</div></article>';
   }
 
   function renderPicker() {
@@ -440,6 +440,7 @@
   function openCheckout(picking) {
     closeSheets();
     ui.picking = picking;
+    ui.lastPicking = picking;
     ui.pickQuery = '';
     $('#pick-search').value = '';
     $('#checkout-title').textContent = picking ? 'Input Penjualan' : 'Konfirmasi Penjualan';
@@ -464,33 +465,58 @@
     var on = ['Tunai', 'QRIS', 'Transfer'].filter(function (m) { return db.settings.methods[m]; });
     if (on.indexOf(ui.method) < 0) ui.method = on[0];
     $('#pay-methods').innerHTML = on.map(function (m) {
-      return '<button type="button" data-method="' + m + '" aria-pressed="' + (m === ui.method) + '" class="min-h-[44px] rounded-md text-label-md ' +
-        (m === ui.method ? 'bg-primary text-on-primary' : 'bg-surface-container-lowest border border-outline-variant text-on-surface') + '">' + m + '</button>';
+      return '<button type="button" data-method="' + m + '" aria-pressed="' + (m === ui.method) + '" class="min-h-[40px] rounded-md text-label-md ' +
+        (m === ui.method ? 'bg-primary text-on-primary' : 'text-on-surface') + '">' + m + '</button>';
     }).join('');
+  }
+
+  /* ---------- Popup Transaksi Berhasil ---------- */
+  function openSuccessModal(sale) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var modal = $('#success-modal');
+    if (!modal) { ui.saving = false; return; }
+    var text = $('#success-modal-text');
+    if (text && sale) {
+      text.textContent = 'Penjualan ' + rp(sale.total) + ' (' + sale.method + ') berhasil dicatat.';
+    } else if (text) {
+      text.textContent = 'Penjualan berhasil dicatat.';
+    }
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var okBtn = $('#success-modal-ok');
+    if (okBtn) okBtn.focus();
+  }
+
+  function closeSuccessModal() {
+    var modal = $('#success-modal');
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = '';
+    ui.saving = false;
+  }
+
+  function recordAgain() {
+    closeSuccessModal();
+    if (ui.tab !== 'sales' || ui.lastPicking) {
+      openCheckout(true);
+    }
   }
 
   function recordSale() {
     var lines = cartLines();
     if (!lines.length || ui.saving) return;
     ui.saving = true;
-    db.sales.push({
+    var sale = {
       no: db.nextNo++, ts: Date.now(), method: ui.method, total: cartTotal(),
       items: lines.map(function (l) { return { name: l.p.name, short: l.p.short, sku: l.p.sku, qty: l.qty, price: l.p.price }; })
-    });
+    };
+    db.sales.push(sale);
     if (db.settings.useStock && db.settings.autoDeduct) lines.forEach(function (l) { l.p.stock = Math.max(0, l.p.stock - l.qty); });
     db.cart = {};
     save();
-    $('#sale-success').hidden = false;
-    $('#confirm-pay-btn').disabled = true;
     ui.picking = false;
-    $('#picker').hidden = true;
     renderers[ui.tab]();
-    renderCartBar();
-    $('#modal-total').textContent = rp(db.sales[db.sales.length - 1].total);
-    setTimeout(function () {
-      closeSheets();
-      ui.saving = false;
-    }, 900);
+    closeSheets();
+    openSuccessModal(sale);
   }
 
   /* ---------- Produk ---------- */
@@ -764,7 +790,6 @@
     ui.picking = false;
     uiCategoryDeleteArmed = null;
     $('#confirm-pay-btn').disabled = false;
-    $('#sale-success').hidden = true;
     renderCartBar();
   }
 
@@ -775,6 +800,9 @@
   }
   function showLogin() {
     closeSheets();
+    var sm = $('#success-modal');
+    if (sm) sm.hidden = true;
+    ui.saving = false;
     $('#app').hidden = true;
     $('#screen-login').hidden = false;
     setMode('login');
@@ -923,6 +951,10 @@
   $('#save-sale-btn').addEventListener('click', function () { openCheckout(false); });
   $('#pick-search').addEventListener('input', function (e) { ui.pickQuery = e.target.value; renderPicker(); });
   $('#confirm-pay-btn').addEventListener('click', recordSale);
+  var successAgainBtn = $('#success-modal-again');
+  if (successAgainBtn) successAgainBtn.addEventListener('click', recordAgain);
+  var successOkBtn = $('#success-modal-ok');
+  if (successOkBtn) successOkBtn.addEventListener('click', closeSuccessModal);
   $('#add-btn').addEventListener('click', function () { openProduct(null); });
   $('#product-form').addEventListener('submit', function (e) { e.preventDefault(); saveProduct(); });
   $('#delete-btn').addEventListener('click', function () {
@@ -948,6 +980,8 @@
 
   // Tombol kembali Android. Mengembalikan true bila sudah ditangani di sini.
   window.rekitBack = function () {
+    var sm = $('#success-modal');
+    if (sm && !sm.hidden) { closeSuccessModal(); return true; }
     if ($$('.sheet').some(function (s) { return !s.hidden; })) { if (!ui.saving) closeSheets(); return true; }
     if (!$('#app').hidden && ui.tab !== 'home') { showTab('home'); return true; }
     if ($('#app').hidden && mode === 'register') { setMode('login'); return true; }
