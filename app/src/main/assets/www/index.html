@@ -1009,9 +1009,14 @@
       min-height: 50px;
     }
 
+<<<<<<< HEAD
     /* ---------- Popup Alert: Transaksi Berhasil & Konfirmasi Hapus ---------- */
     #success-modal,
     #delete-modal {
+=======
+    /* ---------- Popup Alert: Transaksi Berhasil + Blur ---------- */
+    #success-modal {
+>>>>>>> origin/development
       position: fixed;
       inset: 0;
       z-index: 60;
@@ -1020,14 +1025,22 @@
       backdrop-filter: blur(10px) saturate(130%);
       padding: 0 24px;
     }
+<<<<<<< HEAD
     html.dark #success-modal,
     html.dark #delete-modal {
+=======
+    html.dark #success-modal {
+>>>>>>> origin/development
       background-color: rgba(3, 6, 4, 0.56);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
       backdrop-filter: blur(14px) saturate(140%);
     }
+<<<<<<< HEAD
     #success-modal:not([hidden]),
     #delete-modal:not([hidden]) {
+=======
+    #success-modal:not([hidden]) {
+>>>>>>> origin/development
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1037,8 +1050,12 @@
       0% { opacity: 0; transform: scale(1.08); }
       100% { opacity: 1; transform: scale(1); }
     }
+<<<<<<< HEAD
     #success-modal .success-modal-card,
     #delete-modal .success-modal-card {
+=======
+    #success-modal .success-modal-card {
+>>>>>>> origin/development
       width: 100%;
       max-width: 290px;
       border-radius: 20px;
@@ -1052,16 +1069,24 @@
       animation: iosPopIn 0.24s cubic-bezier(0.2, 1.08, 0.36, 1);
       overflow: hidden;
     }
+<<<<<<< HEAD
     html.dark #success-modal .success-modal-card,
     html.dark #delete-modal .success-modal-card {
+=======
+    html.dark #success-modal .success-modal-card {
+>>>>>>> origin/development
       background-color: rgba(20, 27, 23, 0.88);
       -webkit-backdrop-filter: blur(28px) saturate(180%);
       backdrop-filter: blur(28px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 28px 56px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
+<<<<<<< HEAD
     #success-modal .success-modal-icon,
     #delete-modal .success-modal-icon {
+=======
+    #success-modal .success-modal-icon {
+>>>>>>> origin/development
       width: 52px;
       height: 52px;
       border-radius: 9999px;
@@ -1074,6 +1099,7 @@
       color: #5ee6a0;
       border: 1px solid rgba(94, 230, 160, 0.28);
     }
+<<<<<<< HEAD
     html.dark #delete-modal .success-modal-icon {
       background-color: rgba(239, 68, 68, 0.16);
       color: #f87171;
@@ -1081,11 +1107,15 @@
     }
     #success-modal .success-modal-divider,
     #delete-modal .success-modal-divider {
+=======
+    #success-modal .success-modal-divider {
+>>>>>>> origin/development
       width: calc(100% + 40px);
       margin: 8px -20px 0;
       height: 1px;
     }
     html.dark #success-modal .success-modal-divider,
+<<<<<<< HEAD
     html.dark #success-modal .success-modal-vdivider,
     html.dark #delete-modal .success-modal-divider,
     html.dark #delete-modal .success-modal-vdivider {
@@ -1093,11 +1123,18 @@
     }
     #success-modal .success-modal-actions,
     #delete-modal .success-modal-actions {
+=======
+    html.dark #success-modal .success-modal-vdivider {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    #success-modal .success-modal-actions {
+>>>>>>> origin/development
       width: calc(100% + 40px);
       margin: 0 -20px;
       display: flex;
       align-items: stretch;
     }
+<<<<<<< HEAD
     #success-modal .success-modal-vdivider,
     #delete-modal .success-modal-vdivider {
       width: 1px;
@@ -1105,6 +1142,13 @@
     }
     #success-modal .success-modal-actions button,
     #delete-modal .success-modal-actions button {
+=======
+    #success-modal .success-modal-vdivider {
+      width: 1px;
+      flex-shrink: 0;
+    }
+    #success-modal .success-modal-actions button {
+>>>>>>> origin/development
       flex: 1;
       min-height: 48px;
       padding: 0 8px;
@@ -1116,12 +1160,19 @@
       cursor: pointer;
       transition: background-color 0.12s ease;
     }
+<<<<<<< HEAD
     #success-modal #success-modal-again,
     #delete-modal #delete-modal-cancel {
       font-weight: 500;
     }
     html.dark #success-modal #success-modal-again,
     html.dark #delete-modal #delete-modal-cancel {
+=======
+    #success-modal #success-modal-again {
+      font-weight: 500;
+    }
+    html.dark #success-modal #success-modal-again {
+>>>>>>> origin/development
       color: #c2d2c8;
     }
     #success-modal #success-modal-ok {
@@ -1130,6 +1181,7 @@
     html.dark #success-modal #success-modal-ok {
       color: #5ee6a0;
     }
+<<<<<<< HEAD
     #delete-modal #delete-modal-confirm {
       font-weight: 600;
       color: #dc2626;
@@ -1143,6 +1195,12 @@
     }
     html.dark #success-modal .success-modal-actions button:active,
     html.dark #delete-modal .success-modal-actions button:active {
+=======
+    #success-modal .success-modal-actions button:active {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+    html.dark #success-modal .success-modal-actions button:active {
+>>>>>>> origin/development
       background-color: rgba(255, 255, 255, 0.08);
     }
 
@@ -1295,13 +1353,18 @@
 
     /* Sheet & Popup Mode Normal */
     html.ui-plain .sheet,
+<<<<<<< HEAD
     html.ui-plain #success-modal,
     html.ui-plain #delete-modal {
+=======
+    html.ui-plain #success-modal {
+>>>>>>> origin/development
       background-color: rgba(0, 0, 0, 0.44);
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
     }
     html.dark.ui-plain .sheet,
+<<<<<<< HEAD
     html.dark.ui-plain #success-modal,
     html.dark.ui-plain #delete-modal {
       background-color: rgba(0, 0, 0, 0.62);
@@ -1314,14 +1377,29 @@
     html.ui-plain .sheet .sheet-panel,
     html.ui-plain #success-modal .success-modal-card,
     html.ui-plain #delete-modal .success-modal-card {
+=======
+    html.dark.ui-plain #success-modal {
+      background-color: rgba(0, 0, 0, 0.62);
+    }
+    html.ui-plain .sheet:not([hidden]),
+    html.ui-plain #success-modal:not([hidden]) {
+      animation: backdropFade 0.12s ease-out;
+    }
+    html.ui-plain .sheet .sheet-panel,
+    html.ui-plain #success-modal .success-modal-card {
+>>>>>>> origin/development
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
       animation: tabEnterPlain 0.14s ease-out;
     }
     html.dark.ui-plain .sheet .sheet-panel,
+<<<<<<< HEAD
     html.dark.ui-plain #success-modal .success-modal-card,
     html.dark.ui-plain #delete-modal .success-modal-card {
+=======
+    html.dark.ui-plain #success-modal .success-modal-card {
+>>>>>>> origin/development
       background-color: #151c18;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
@@ -1575,7 +1653,11 @@
         <div class="flex items-center gap-gutter-2xs overflow-x-auto pb-1" role="group" aria-label="Filter metode pembayaran">
           <button type="button" data-report-method="Semua" class="chip">Semua</button>
           <button type="button" data-report-method="QRIS" class="chip">QRIS</button>
+<<<<<<< HEAD
           <button type="button" data-report-method="Cash" class="chip">Cash</button>
+=======
+          <button type="button" data-report-method="Tunai" class="chip">Tunai</button>
+>>>>>>> origin/development
           <button type="button" data-report-method="Transfer" class="chip">Transfer</button>
         </div>
       </section>
@@ -1622,12 +1704,24 @@
             <div class="flex flex-col"><span class="text-title-md">Mode Gelap</span><span class="text-body-md text-on-surface-variant">Ubah tampilan ke mode gelap</span></div>
             <button type="button" role="switch" data-setting="darkMode" aria-label="Mode Gelap" class="switch"><span></span></button>
           </div>
+<<<<<<< HEAD
           <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col">
               <span class="text-title-md">Mode HD</span>
               <span id="ui-style-desc" class="text-body-md text-on-surface-variant">HD aktif · efek blur &amp; animasi penuh</span>
             </div>
             <button type="button" role="switch" data-setting="hdMode" aria-label="Mode HD" class="switch"><span></span></button>
+=======
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="text-title-md">Gaya Tampilan</span>
+              <span id="ui-style-desc" class="text-body-md text-on-surface-variant">HD aktif · efek blur &amp; animasi penuh</span>
+            </div>
+            <div id="ui-style-picker" class="style-seg-group" role="group" aria-label="Pilih gaya tampilan">
+              <button type="button" data-ui-style="glass" aria-pressed="true" class="style-seg">HD</button>
+              <button type="button" data-ui-style="plain" aria-pressed="false" class="style-seg">Normal</button>
+            </div>
+>>>>>>> origin/development
           </div>
         </div>
       </section>
@@ -1756,6 +1850,7 @@
     </div>
   </div>
 
+<<<<<<< HEAD
   <!-- Popup: Konfirmasi Hapus -->
   <div id="delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div class="success-modal-card bg-surface-container-lowest">
@@ -1781,6 +1876,8 @@
     </div>
   </div>
 
+=======
+>>>>>>> origin/development
   <!-- Sheet: Detail penjualan -->
   <div id="detail-sheet" hidden class="sheet">
     <div class="sheet-panel">
@@ -1838,7 +1935,11 @@
         <h2 class="font-headline text-headline-md">Metode Pembayaran Aktif</h2>
         <button type="button" data-close aria-label="Tutup" class="sheet-close"><i data-i="close" class="w-5 h-5"></i></button>
       </div>
+<<<<<<< HEAD
       <div class="flex items-center justify-between"><span class="text-title-md">Cash</span><button type="button" role="switch" data-method-switch="Cash" aria-label="Cash" class="switch"><span></span></button></div>
+=======
+      <div class="flex items-center justify-between"><span class="text-title-md">Tunai</span><button type="button" role="switch" data-method-switch="Tunai" aria-label="Tunai" class="switch"><span></span></button></div>
+>>>>>>> origin/development
       <div class="flex items-center justify-between"><span class="text-title-md">QRIS</span><button type="button" role="switch" data-method-switch="QRIS" aria-label="QRIS" class="switch"><span></span></button></div>
       <div class="flex items-center justify-between"><span class="text-title-md">Transfer Bank</span><button type="button" role="switch" data-method-switch="Transfer" aria-label="Transfer Bank" class="switch"><span></span></button></div>
       <p class="text-body-md text-on-surface-variant">Minimal satu metode harus aktif.</p>
@@ -1898,7 +1999,48 @@
 <script src="app.js"></script>
 <script>
   (function () {
+<<<<<<< HEAD
     var root = document.documentElement;
+=======
+    var KEY = 'rekit_ui_style';
+    var root = document.documentElement;
+    var picker = document.getElementById('ui-style-picker');
+    var desc = document.getElementById('ui-style-desc');
+
+    function applyStyle(mode) {
+      var isPlain = mode === 'plain';
+      root.classList.toggle('ui-plain', isPlain);
+      if (desc) {
+        desc.textContent = isPlain
+          ? 'Normal aktif · tanpa blur & lebih ringan'
+          : 'HD aktif · efek blur & animasi penuh';
+      }
+      if (picker) {
+        var btns = picker.querySelectorAll('[data-ui-style]');
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute('data-ui-style') === (isPlain ? 'plain' : 'glass');
+          btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+      }
+    }
+
+    var saved = 'glass';
+    try {
+      if (localStorage.getItem(KEY) === 'plain') saved = 'plain';
+    } catch (e) {}
+    applyStyle(saved);
+
+    if (picker) {
+      picker.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('[data-ui-style]') : null;
+        if (!btn) return;
+        var mode = btn.getAttribute('data-ui-style') === 'plain' ? 'plain' : 'glass';
+        try { localStorage.setItem(KEY, mode); } catch (e) {}
+        applyStyle(mode);
+      });
+    }
+
+>>>>>>> origin/development
     var navTrack = document.getElementById('nav-track');
     var pill = document.querySelector('#nav-slider .nav-slider-pill');
     if (navTrack && pill) {

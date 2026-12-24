@@ -37,7 +37,11 @@
       cart: {},
       sales: [],
       nextNo: 1001,
+<<<<<<< HEAD
       settings: { darkMode: false, hdMode: true, print: true, lowWarn: true, autoDeduct: true, methods: { Cash: true, QRIS: true, Transfer: true } },
+=======
+      settings: { darkMode: false, print: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
+>>>>>>> origin/development
       store: { name: 'Kedai Kopi & Roti', address: 'Jl. Melati No. 14' },
       account: null,
       remembered: false,
@@ -55,6 +59,7 @@
     // Bawa akun dan pengaturan saja; produk dan riwayat mulai kosong.
     if (old) ['settings', 'store', 'account', 'remembered'].forEach(function (k) { if (k in old) db[k] = old[k]; });
   }
+<<<<<<< HEAD
   if (!db.settings) db.settings = {};
   if (!db.settings.methods) db.settings.methods = { Cash: true, QRIS: true, Transfer: true };
   if ('Tunai' in db.settings.methods && !('Cash' in db.settings.methods)) {
@@ -68,6 +73,8 @@
       db.settings.hdMode = true;
     }
   }
+=======
+>>>>>>> origin/development
   if (!db.categories || !db.categories.length) {
     db.categories = ['Minuman', 'Makanan', 'Snack'];
   }
@@ -87,11 +94,14 @@
     if (window.RekitAndroid && window.RekitAndroid.setDarkMode) {
       window.RekitAndroid.setDarkMode(dark);
     }
+<<<<<<< HEAD
     var hd = db.settings ? db.settings.hdMode !== false : (localStorage.getItem('rekit_ui_style') !== 'plain');
     document.documentElement.classList.toggle('ui-plain', !hd);
     try {
       localStorage.setItem('rekit_ui_style', hd ? 'glass' : 'plain');
     } catch (e) {}
+=======
+>>>>>>> origin/development
   }
 
   save();
@@ -102,7 +112,11 @@
     return null;
   }
 
+<<<<<<< HEAD
   var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Cash', editId: null, saving: false, deleteArmed: false, picking: false, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
+=======
+  var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Tunai', editId: null, saving: false, deleteArmed: false, picking: false, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
+>>>>>>> origin/development
 
   /* ---------- Ringkasan ---------- */
   function range(period, now) {
@@ -432,7 +446,11 @@
   }
 
   function renderMethods() {
+<<<<<<< HEAD
     var on = ['Cash', 'QRIS', 'Transfer'].filter(function (m) { return db.settings.methods[m]; });
+=======
+    var on = ['Tunai', 'QRIS', 'Transfer'].filter(function (m) { return db.settings.methods[m]; });
+>>>>>>> origin/development
     if (on.indexOf(ui.method) < 0) ui.method = on[0];
     $('#pay-methods').innerHTML = on.map(function (m) {
       return '<button type="button" data-method="' + m + '" aria-pressed="' + (m === ui.method) + '" class="min-h-[44px] rounded-md text-label-md ' +
@@ -659,12 +677,16 @@
     $('#store-address').textContent = db.store.address || 'Alamat belum diisi';
     $$('[data-setting]').forEach(function (el) { setSwitch(el, db.settings[el.dataset.setting]); });
     $$('[data-method-switch]').forEach(function (el) { setSwitch(el, db.settings.methods[el.dataset.methodSwitch]); });
+<<<<<<< HEAD
     var hdDesc = $('#ui-style-desc');
     if (hdDesc) {
       var hdOn = db.settings ? db.settings.hdMode !== false : (localStorage.getItem('rekit_ui_style') !== 'plain');
       hdDesc.textContent = hdOn ? 'HD aktif · efek blur & animasi penuh' : 'Normal aktif · tanpa blur & lebih ringan';
     }
     var names = { Cash: 'Cash', QRIS: 'QRIS', Transfer: 'Transfer Bank' };
+=======
+    var names = { Tunai: 'Tunai', QRIS: 'QRIS', Transfer: 'Transfer Bank' };
+>>>>>>> origin/development
     $('#methods-desc').textContent = Object.keys(names).filter(function (m) { return db.settings.methods[m]; }).map(function (m) { return names[m]; }).join(', ');
     var t = 'Belum pernah dicadangkan';
     if (db.lastBackup) {
