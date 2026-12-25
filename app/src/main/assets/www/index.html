@@ -16,7 +16,6 @@
     })();
   </script>
   <style>
-    /* ---------- Tema Global iOS HD (Liquid Glass) - Siang & Malam ---------- */
     html:not(.dark) {
       color-scheme: light;
     }
@@ -28,7 +27,6 @@
       overflow-x: hidden;
     }
 
-    /* Mode Siang */
     html:not(.dark) body,
     html:not(.dark) #app,
     html:not(.dark) #screen-login {
@@ -36,7 +34,6 @@
       background-image: linear-gradient(180deg, rgba(0, 109, 59, 0.085) 0%, #f4f6f5 280px, #f2f4f3 100%);
     }
 
-    /* Mode Malam: Deep OLED + Emerald Ambient Glow */
     html.dark body,
     html.dark #app,
     html.dark #screen-login {
@@ -104,7 +101,6 @@
       padding-bottom: calc(12.2rem + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Animasi Perpindahan Tab */
     @keyframes tabEnterRight {
       0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
@@ -131,7 +127,6 @@
       animation: tabEnterFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Layar Masuk / Daftar */
     #screen-login header > div:first-child {
       border-radius: 20px;
       box-shadow: 0 10px 26px rgba(0, 109, 59, 0.24);
@@ -179,7 +174,6 @@
       background-color: rgba(255, 255, 255, 0.14);
     }
 
-    /* Kartu & Garis Pemisah */
     #app .card {
       border: 0;
       border-radius: 20px;
@@ -201,7 +195,6 @@
       border-color: rgba(255, 255, 255, 0.075);
     }
 
-    /* Kartu Ringkasan Utama & Bilah Keranjang */
     #tab-home article.bg-primary {
       border-radius: 22px;
       background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%);
@@ -273,7 +266,6 @@
       transform: scale(0.95);
     }
 
-    /* Input & Search Bar */
     #app .field,
     #screen-login .field {
       border: 0;
@@ -336,7 +328,6 @@
       box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
     }
 
-    /* Tombol, Stepper, Alert & Switch */
     .btn-primary {
       border-radius: 14px;
       min-height: 48px;
@@ -452,7 +443,6 @@
       background-color: #ffffff;
     }
 
-    /* Segmented Control: Gaya Tampilan (HD / Normal) */
     .style-seg-group {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -499,7 +489,6 @@
       transform: scale(0.96);
     }
 
-    /* Filter Chip, Segmented Control & Date Badge */
     #app .chip {
       border: 0;
       border-radius: 9999px;
@@ -563,7 +552,6 @@
       transform: scale(0.96);
     }
 
-    /* Grafik, Katalog Penjualan, Laporan & Pengaturan */
     #chart-bars > div > div {
       border-radius: 8px 8px 3px 3px;
       transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -664,7 +652,6 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
     }
 
-    /* ---------- Navigasi Bawah: iOS Liquid Glass Dock (Anti-Stuck :has()) ---------- */
     nav[aria-label="Navigasi utama"] {
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       width: calc(100% - 24px);
@@ -695,7 +682,6 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: stretch;
     }
-    /* Kapsul Aktif Yang Meluncur (Sliding Glass Lens + CSS :has() lock) */
     #nav-slider {
       position: absolute;
       top: 0;
@@ -756,7 +742,6 @@
       animation: liquidStretch 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Item Navigasi */
     nav[aria-label="Navigasi utama"] .nav-item {
       position: relative;
       z-index: 1;
@@ -825,7 +810,6 @@
       font-weight: 650;
     }
 
-    /* ---------- Semua Floating Bottom Sheet (.sheet) + Blur ---------- */
     @keyframes backdropFade {
       0% { opacity: 0; }
       100% { opacity: 1; }
@@ -940,7 +924,6 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* Detail Khusus Sheet Input Penjualan */
     #checkout-sheet #pick-list {
       gap: 8px;
       max-height: 32vh;
@@ -1009,7 +992,6 @@
       min-height: 50px;
     }
 
-    /* ---------- Popup Alert: Transaksi Berhasil + Blur ---------- */
     #success-modal {
       position: fixed;
       inset: 0;
@@ -1118,7 +1100,6 @@
       background-color: rgba(255, 255, 255, 0.08);
     }
 
-    /* ---------- Mode Normal (html.ui-plain): Tanpa Blur & Ringan ---------- */
     html.ui-plain body,
     html.ui-plain #app,
     html.ui-plain #screen-login {
@@ -1231,7 +1212,6 @@
       transition: all 0.14s ease-out;
     }
 
-    /* Dock Bawah Mode Normal */
     html.ui-plain nav[aria-label="Navigasi utama"] {
       background: #f4f7f5;
       -webkit-backdrop-filter: none !important;
@@ -1265,7 +1245,6 @@
       transition: none;
     }
 
-    /* Sheet & Popup Mode Normal */
     html.ui-plain .sheet,
     html.ui-plain #success-modal {
       background-color: rgba(0, 0, 0, 0.44);
@@ -1293,15 +1272,106 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      padding: 6px 0;
+    }
+    html.dark .cal-dow {
+      color: #93a89b;
+    }
+    .cal-day {
+      position: relative;
+      height: 40px;
+      border-radius: 12px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cal-day:active {
+      transform: scale(0.92);
+    }
+    .cal-day.is-empty {
+      pointer-events: none;
+    }
+    .cal-day.is-selected {
+      background: #006d3b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    html.dark .cal-day.is-selected {
+      background: #16985b;
+      color: #f6fff9;
+    }
+    .cal-day.is-today:not(.is-selected) {
+      border: 1.5px solid rgba(0, 109, 59, 0.45);
+    }
+    html.dark .cal-day.is-today:not(.is-selected) {
+      border-color: rgba(94, 230, 160, 0.55);
+    }
+    .cal-dot {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #006d3b;
+      margin-top: 0;
+    }
+    html.dark .cal-dot {
+      background: #5ee6a0;
+    }
+    .cal-day.is-selected .cal-dot {
+      background: #ffffff;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      nav[aria-label="Navigasi utama"],
+      #cart-bar,
+      .sheet,
+      #success-modal,
+      .no-print {
+        display: none !important;
+      }
+      #app .tab:not(#tab-report) {
+        display: none !important;
+      }
+      #tab-report {
+        display: flex !important;
+        padding-bottom: 0 !important;
+      }
+      #app .card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
 
-<!-- ================= LAYAR MASUK ================= -->
 <main id="screen-login" hidden class="min-h-screen max-w-[480px] mx-auto bg-gradient-to-b from-secondary-container/40 via-surface to-surface px-page-margin py-gutter-xl flex flex-col justify-center gap-gutter-lg">
   <header class="flex flex-col items-center text-center gap-gutter-sm">
-    <div class="w-16 h-16 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
-      <i data-i="receipt_long-fill" class="w-8 h-8"></i>
+    <div class="w-16 h-16 rounded-xl overflow-hidden shadow-sm">
+      <img src="logorekit.png" alt="Logo Rekit" class="w-full h-full object-cover">
     </div>
     <div class="flex flex-col gap-gutter-xs">
       <h1 class="font-headline text-headline-lg text-on-surface">Rekit</h1>
@@ -1402,10 +1472,8 @@
   </footer>
 </main>
 
-<!-- ================= APLIKASI ================= -->
 <div id="app" hidden class="min-h-screen max-w-[480px] mx-auto bg-gradient-to-b from-secondary-container/40 via-surface to-surface flex flex-col relative">
 
-  <!-- BERANDA -->
   <section id="tab-home" class="tab flex flex-col pb-28">
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-2xs">
       <h1 class="font-headline text-headline-lg-mobile">Beranda</h1>
@@ -1462,7 +1530,6 @@
     </main>
   </section>
 
-  <!-- PENJUALAN -->
   <section id="tab-sales" class="tab flex flex-col pb-48" hidden>
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-xs">
       <h1 class="font-headline text-headline-lg-mobile">Input Penjualan</h1>
@@ -1481,7 +1548,6 @@
     </main>
   </section>
 
-  <!-- PRODUK -->
   <section id="tab-products" class="tab flex flex-col pb-28" hidden>
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-sm">
       <div class="flex flex-col gap-gutter-xs">
@@ -1514,14 +1580,13 @@
     </main>
   </section>
 
-  <!-- LAPORAN -->
   <section id="tab-report" class="tab flex flex-col pb-28" hidden>
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex flex-col gap-gutter-xs">
       <h1 class="font-headline text-headline-lg-mobile">Laporan</h1>
       <p class="text-body-md text-on-surface-variant">Pilih tanggal untuk melihat hasil penjualan.</p>
     </header>
     <main class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-md">
-      <section aria-label="Pilih tanggal laporan" class="card p-gutter-xs flex items-center justify-between gap-gutter-2xs">
+      <section aria-label="Pilih tanggal laporan" class="card p-gutter-xs flex items-center justify-between gap-gutter-2xs no-print">
         <button type="button" data-date-shift="-1" aria-label="Tanggal sebelumnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0"><i data-i="chevron_left" class="w-5 h-5"></i></button>
         <div class="relative flex-1 flex justify-center">
           <button type="button" id="date-btn" aria-label="Pilih tanggal laporan" class="w-full flex items-center justify-center gap-gutter-2xs py-1.5 px-3 rounded-full">
@@ -1533,7 +1598,7 @@
         </div>
         <button type="button" data-date-shift="1" aria-label="Tanggal berikutnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0"><i data-i="chevron_right" class="w-5 h-5"></i></button>
       </section>
-      <section class="flex flex-col gap-gutter-sm">
+      <section class="flex flex-col gap-gutter-sm no-print">
         <label class="relative flex items-center w-full">
           <span class="sr-only">Cari Riwayat Penjualan</span>
           <i data-i="search" class="w-5 h-5 absolute left-3.5 text-on-surface-variant pointer-events-none"></i>
@@ -1545,6 +1610,14 @@
           <button type="button" data-report-method="Tunai" class="chip">Tunai</button>
           <button type="button" data-report-method="Transfer" class="chip">Transfer</button>
         </div>
+      </section>
+      <section class="grid grid-cols-2 gap-gutter-sm no-print">
+        <button type="button" id="export-csv-btn" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-label-lg shadow-sm active:scale-[0.98]">
+          <i data-i="description" class="w-[18px] h-[18px]"></i><span>Ekspor Excel</span>
+        </button>
+        <button type="button" id="export-pdf-btn" class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-label-lg shadow-sm active:scale-[0.98]">
+          <i data-i="description" class="w-[18px] h-[18px]"></i><span>Ekspor PDF</span>
+        </button>
       </section>
       <section class="grid grid-cols-2 gap-gutter-sm">
         <article class="card p-gutter-sm flex flex-col gap-gutter-xs">
@@ -1560,7 +1633,6 @@
     </main>
   </section>
 
-  <!-- PENGATURAN -->
   <section id="tab-settings" class="tab flex flex-col pb-28" hidden>
     <header class="px-page-margin pt-gutter-lg pb-gutter-xs flex items-center justify-between gap-gutter-sm">
       <div class="flex items-center gap-gutter-sm min-w-0">
@@ -1652,7 +1724,6 @@
     </main>
   </section>
 
-  <!-- Bilah keranjang -->
   <div id="cart-bar" hidden class="kb-hide fixed bottom-[96px] left-1/2 -translate-x-1/2 w-full max-w-[480px] px-page-margin z-30">
     <div class="bg-primary text-on-primary rounded-xl p-gutter-sm flex items-center justify-between gap-gutter-sm shadow-md">
       <div class="flex flex-col">
@@ -1666,7 +1737,6 @@
     </div>
   </div>
 
-  <!-- Navigasi bawah (Liquid Glass Dock) -->
   <nav aria-label="Navigasi utama" class="kb-hide fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[448px] z-30 rounded-full">
     <div id="nav-track" class="nav-track">
       <span id="nav-slider" aria-hidden="true"><span class="nav-slider-pill"></span></span>
@@ -1678,7 +1748,6 @@
     </div>
   </nav>
 
-  <!-- Sheet: Konfirmasi / Input Penjualan -->
   <div id="checkout-sheet" hidden class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
     <div class="sheet-panel">
       <div class="sheet-head">
@@ -1705,7 +1774,6 @@
     </div>
   </div>
 
-  <!-- Popup: Transaksi Berhasil -->
   <div id="success-modal" hidden role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
     <div class="success-modal-card bg-surface-container-lowest">
       <div class="success-modal-icon bg-secondary-container text-primary">
@@ -1726,7 +1794,6 @@
     </div>
   </div>
 
-  <!-- Sheet: Detail penjualan -->
   <div id="detail-sheet" hidden class="sheet">
     <div class="sheet-panel">
       <div class="sheet-head">
@@ -1754,7 +1821,6 @@
     </div>
   </div>
 
-  <!-- Sheet: Tambah / Ubah Produk -->
   <div id="product-sheet" hidden class="sheet">
     <form id="product-form" class="sheet-panel" novalidate>
       <div class="sheet-head">
@@ -1776,7 +1842,6 @@
     </form>
   </div>
 
-  <!-- Sheet: Metode pembayaran -->
   <div id="methods-sheet" hidden class="sheet">
     <div class="sheet-panel">
       <div class="sheet-head">
@@ -1790,7 +1855,6 @@
     </div>
   </div>
 
-  <!-- Sheet: Kelola Kategori -->
   <div id="categories-sheet" hidden class="sheet">
     <div class="sheet-panel">
       <div class="sheet-head">
@@ -1809,7 +1873,6 @@
     </div>
   </div>
 
-  <!-- Sheet: Ubah Kategori -->
   <div id="edit-category-sheet" hidden class="sheet">
     <form id="edit-category-form" class="sheet-panel" novalidate>
       <div class="sheet-head">
@@ -1825,7 +1888,6 @@
     </form>
   </div>
 
-  <!-- Sheet: Edit profil -->
   <div id="profile-sheet" hidden class="sheet">
     <form id="profile-form" class="sheet-panel" novalidate>
       <div class="sheet-head">
@@ -1836,6 +1898,36 @@
       <label class="flex flex-col gap-gutter-xs"><span class="text-label-md">Nama Pemilik</span><input id="p-address" type="text" maxlength="60" placeholder="Contoh: Budi Santoso" class="field"></label>
       <button type="submit" class="btn-primary w-full">Simpan Profil</button>
     </form>
+  </div>
+
+  <div id="calendar-sheet" hidden class="sheet" role="dialog" aria-modal="true" aria-labelledby="cal-month-label">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 class="font-headline text-headline-md">Pilih Tanggal Laporan</h2>
+        <button type="button" data-cal-close aria-label="Tutup kalender" class="sheet-close">
+          <i data-i="close" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-2xs">
+        <button type="button" id="cal-prev" aria-label="Bulan sebelumnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+          <i data-i="chevron_left" class="w-5 h-5"></i>
+        </button>
+        <span id="cal-month-label" class="text-title-md font-semibold"></span>
+        <button type="button" id="cal-next" aria-label="Bulan berikutnya" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+          <i data-i="chevron_right" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dow">Min</div>
+        <div class="cal-dow">Sen</div>
+        <div class="cal-dow">Sel</div>
+        <div class="cal-dow">Rab</div>
+        <div class="cal-dow">Kam</div>
+        <div class="cal-dow">Jum</div>
+        <div class="cal-dow">Sab</div>
+      </div>
+      <div id="cal-days" class="cal-grid"></div>
+    </div>
   </div>
 </div>
 
@@ -1895,6 +1987,201 @@
         pill.classList.remove('is-stretching');
         void pill.offsetWidth;
         pill.classList.add('is-stretching');
+      });
+    }
+
+    var csvBtn = document.getElementById('export-csv-btn');
+    var pdfBtn = document.getElementById('export-pdf-btn');
+
+    function getReportDateText() {
+      var el = document.getElementById('report-date');
+      return (el && el.value) ? el.value : new Date().toISOString().slice(0, 10);
+    }
+
+    function collectReportRows() {
+      var list = document.getElementById('history-list');
+      var rows = [];
+      if (list) {
+        var items = list.querySelectorAll('button.card, article.card, .card');
+        for (var i = 0; i < items.length; i++) {
+          var text = (items[i].innerText || '').replace(/\s+/g, ' ').trim();
+          if (text) rows.push(text);
+        }
+      }
+      return rows;
+    }
+
+    if (csvBtn) {
+      csvBtn.addEventListener('click', function () {
+        var dateStr = getReportDateText();
+        var countEl = document.getElementById('history-count');
+        var totalEl = document.getElementById('history-total');
+        var countVal = countEl ? countEl.textContent.trim() : '0';
+        var totalVal = totalEl ? totalEl.textContent.trim() : 'Rp 0';
+        var rows = collectReportRows();
+
+        var lines = [
+          'Tanggal,Jumlah Transaksi,Total Penjualan',
+          '"' + dateStr + '","' + countVal.replace(/"/g, '""') + '","' + totalVal.replace(/"/g, '""') + '"',
+          '',
+          'No,Rincian Transaksi'
+        ];
+        for (var i = 0; i < rows.length; i++) {
+          lines.push((i + 1) + ',"' + rows[i].replace(/"/g, '""') + '"');
+        }
+        var csvContent = lines.join('\n');
+        var fileName = 'Laporan-Rekit-' + dateStr + '.csv';
+
+        if (window.AndroidBridge && window.AndroidBridge.saveFile) {
+          window.AndroidBridge.saveFile(fileName, csvContent, 'text/csv');
+          return;
+        }
+        var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    if (pdfBtn) {
+      pdfBtn.addEventListener('click', function () {
+        if (window.AndroidBridge && window.AndroidBridge.printPage) {
+          window.AndroidBridge.printPage();
+          return;
+        }
+        window.print();
+      });
+    }
+
+    var calSheet = document.getElementById('calendar-sheet');
+    var calDays = document.getElementById('cal-days');
+    var calLabel = document.getElementById('cal-month-label');
+    var calPrev = document.getElementById('cal-prev');
+    var calNext = document.getElementById('cal-next');
+    var dateBtn = document.getElementById('date-btn');
+    var reportDateInput = document.getElementById('report-date');
+
+    var calMonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var calViewYear = new Date().getFullYear();
+    var calViewMonth = new Date().getMonth();
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function getFilledDates() {
+      var set = {};
+      try {
+        var raw = localStorage.getItem('rekit.v2');
+        if (!raw) return set;
+        var data = JSON.parse(raw);
+        var sales = (data && Array.isArray(data.sales)) ? data.sales : [];
+        for (var i = 0; i < sales.length; i++) {
+          var ts = sales[i] && sales[i].ts;
+          if (!ts) continue;
+          var d = new Date(ts);
+          if (!isNaN(d.getTime())) {
+            set[d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())] = true;
+          }
+        }
+      } catch (e) {}
+      return set;
+    }
+
+    function renderCalendar() {
+      if (!calDays || !calLabel) return;
+      calLabel.textContent = calMonths[calViewMonth] + ' ' + calViewYear;
+      var filled = getFilledDates();
+      var selected = (reportDateInput && reportDateInput.value) ? reportDateInput.value : '';
+      var now = new Date();
+      var todayIso = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+
+      var firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      var html = '';
+      for (var i = 0; i < firstDay; i++) {
+        html += '<div class="cal-day is-empty"></div>';
+      }
+      for (var d = 1; d <= daysInMonth; d++) {
+        var iso = calViewYear + '-' + pad2(calViewMonth + 1) + '-' + pad2(d);
+        var cls = 'cal-day';
+        if (iso === selected) cls += ' is-selected';
+        if (iso === todayIso) cls += ' is-today';
+        var dot = filled[iso] ? '<span class="cal-dot"></span>' : '';
+        html += '<button type="button" class="' + cls + '" data-cal-iso="' + iso + '">' + d + dot + '</button>';
+      }
+      calDays.innerHTML = html;
+    }
+
+    function openCalendar() {
+      var current = (reportDateInput && reportDateInput.value) ? reportDateInput.value : '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(current)) {
+        var parts = current.split('-');
+        calViewYear = parseInt(parts[0], 10);
+        calViewMonth = parseInt(parts[1], 10) - 1;
+      }
+      renderCalendar();
+      if (calSheet) calSheet.hidden = false;
+    }
+
+    function closeCalendar() {
+      if (calSheet) calSheet.hidden = true;
+    }
+
+    if (dateBtn && calSheet) {
+      dateBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        openCalendar();
+      }, true);
+    }
+
+    if (calPrev) {
+      calPrev.addEventListener('click', function () {
+        calViewMonth--;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear--;
+        }
+        renderCalendar();
+      });
+    }
+
+    if (calNext) {
+      calNext.addEventListener('click', function () {
+        calViewMonth++;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear++;
+        }
+        renderCalendar();
+      });
+    }
+
+    if (calDays) {
+      calDays.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('[data-cal-iso]') : null;
+        if (!btn) return;
+        var iso = btn.getAttribute('data-cal-iso');
+        if (typeof window.rekitSetDate === 'function') {
+          window.rekitSetDate(iso);
+        } else if (reportDateInput) {
+          reportDateInput.value = iso;
+          reportDateInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        closeCalendar();
+      });
+    }
+
+    if (calSheet) {
+      calSheet.addEventListener('click', function (ev) {
+        if (ev.target === calSheet || (ev.target.closest && ev.target.closest('[data-cal-close]'))) {
+          closeCalendar();
+        }
       });
     }
   })();

@@ -2,10 +2,14 @@ package id.rekit.app;
 
 import android.app.Activity;
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -15,14 +19,15 @@ import android.webkit.WebViewClient;
 import android.widget.DatePicker;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.Locale;
 
-/** Menampilkan antarmuka Rekit dari assets/www. Aplikasi berjalan sepenuhnya offline. */
 public class MainActivity extends Activity {
     private static final int REQUEST_BACKUP = 1;
-    private static final int LIGHT_NAVIGATION_BAR = 0x10; // View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR (API 26)
-    private static final int LIGHT_STATUS_BAR = 0x2000;    // View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR (API 23)
+    private static final int LIGHT_NAVIGATION_BAR = 0x10;
+    private static final int LIGHT_STATUS_BAR = 0x2000;
 
     private WebView web;
     private String pendingBackup;
@@ -47,17 +52,54 @@ public class MainActivity extends Activity {
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                // Tidak ada navigasi ke luar aplikasi.
                 return !url.startsWith("file:///android_asset/");
             }
         });
         web.addJavascriptInterface(new Bridge(), "RekitAndroid");
+        web.addJavascriptInterface(new ExportBridge(), "AndroidBridge");
         setContentView(web);
         web.loadUrl("file:///android_asset/www/index.html");
     }
 
+    private class ExportBridge {
+        @JavascriptInterface
+        public void saveFile(final String fileName, final String content, final String mimeType) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                        File file = new File(dir, fileName);
+                        try (FileOutputStream out = new FileOutputStream(file)) {
+                            out.write(content.getBytes("UTF-8"));
+                        }
+                        Toast.makeText(MainActivity.this, "Tersimpan: " + file.getName(), Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Gagal menyimpan: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    if (printManager != null) {
+                        printManager.print(
+                                "Laporan Rekit",
+                                web.createPrintDocumentAdapter("Laporan_Rekit"),
+                                new PrintAttributes.Builder().build()
+                        );
+                    }
+                }
+            });
+        }
+    }
+
     private class Bridge {
-        /** Kalender untuk memilih tanggal laporan; iso berformat yyyy-MM-dd. */
         @JavascriptInterface
         public void pickDate(final String iso) {
             runOnUiThread(new Runnable() {
