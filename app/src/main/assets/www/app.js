@@ -37,7 +37,11 @@
       cart: {},
       sales: [],
       nextNo: 1001,
+<<<<<<< HEAD
+      settings: { darkMode: false, hdMode: true, print: true, useStock: true, lowWarn: true, autoDeduct: true, methods: { Cash: true, QRIS: true, Transfer: true } },
+=======
       settings: { darkMode: false, print: true, useStock: true, lowWarn: true, autoDeduct: true, methods: { Tunai: true, QRIS: true, Transfer: true } },
+>>>>>>> origin/development
       store: { name: 'Kedai Kopi & Roti', address: 'Budi Santoso' },
       account: null,
       remembered: false,
@@ -56,7 +60,23 @@
     if (old) ['settings', 'store', 'account', 'remembered'].forEach(function (k) { if (k in old) db[k] = old[k]; });
   }
   if (!db.settings) db.settings = {};
+<<<<<<< HEAD
+  if (!db.settings.methods) db.settings.methods = { Cash: true, QRIS: true, Transfer: true };
+  if ('Tunai' in db.settings.methods && !('Cash' in db.settings.methods)) {
+    db.settings.methods.Cash = db.settings.methods.Tunai;
+    delete db.settings.methods.Tunai;
+  }
   if (!('useStock' in db.settings)) db.settings.useStock = true;
+  if (!('hdMode' in db.settings)) {
+    try {
+      db.settings.hdMode = localStorage.getItem('rekit_ui_style') !== 'plain';
+    } catch (e) {
+      db.settings.hdMode = true;
+    }
+  }
+=======
+  if (!('useStock' in db.settings)) db.settings.useStock = true;
+>>>>>>> origin/development
   if (!db.categories || !db.categories.length) db.categories = ['Minuman', 'Makanan', 'Snack'];
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* penyimpanan tidak tersedia */ }
@@ -74,6 +94,14 @@
     if (window.RekitAndroid && window.RekitAndroid.setDarkMode) {
       window.RekitAndroid.setDarkMode(dark);
     }
+<<<<<<< HEAD
+    var hd = db.settings ? db.settings.hdMode !== false : (localStorage.getItem('rekit_ui_style') !== 'plain');
+    document.documentElement.classList.toggle('ui-plain', !hd);
+    try {
+      localStorage.setItem('rekit_ui_style', hd ? 'glass' : 'plain');
+    } catch (e) {}
+=======
+>>>>>>> origin/development
   }
 
   save();
@@ -84,7 +112,11 @@
     return null;
   }
 
+<<<<<<< HEAD
+  var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Cash', editId: null, saving: false, deleteArmed: false, picking: false, lastPicking: true, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
+=======
   var ui = { tab: 'home', period: 'today', category: 'Semua', salesQuery: '', filter: 'Semua', manageQuery: '', method: 'Tunai', editId: null, saving: false, deleteArmed: false, picking: false, lastPicking: true, pickQuery: '', reportDate: null, reportMethod: 'Semua', reportQuery: '' };
+>>>>>>> origin/development
 
   /* ---------- Ringkasan ---------- */
   function range(period, now) {
@@ -261,7 +293,12 @@
         grouped[key].totalQty += i.qty;
         grouped[key].totalRev += (i.qty * i.price);
 
+<<<<<<< HEAD
+        var m = s.method || 'Cash';
+        if (m === 'Tunai') m = 'Cash';
+=======
         var m = s.method || 'Tunai';
+>>>>>>> origin/development
         if (!grouped[key].methods[m]) {
           grouped[key].methods[m] = { qty: 0, rev: 0 };
         }
@@ -462,7 +499,11 @@
   }
 
   function renderMethods() {
+<<<<<<< HEAD
+    var on = ['Cash', 'QRIS', 'Transfer'].filter(function (m) { return db.settings.methods[m]; });
+=======
     var on = ['Tunai', 'QRIS', 'Transfer'].filter(function (m) { return db.settings.methods[m]; });
+>>>>>>> origin/development
     if (on.indexOf(ui.method) < 0) ui.method = on[0];
     $('#pay-methods').innerHTML = on.map(function (m) {
       return '<button type="button" data-method="' + m + '" aria-pressed="' + (m === ui.method) + '" class="min-h-[40px] rounded-md text-label-md ' +
@@ -470,6 +511,31 @@
     }).join('');
   }
 
+<<<<<<< HEAD
+  /* ---------- Popup Transaksi Berhasil & Konfirmasi Hapus ---------- */
+  function openSuccessModal(sale, title, msg) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var modal = $('#success-modal');
+    if (!modal) { ui.saving = false; return; }
+    var titleEl = $('#success-modal-title');
+    var text = $('#success-modal-text');
+    var againBtn = $('#success-modal-again');
+    var vDivider = modal.querySelector('.success-modal-vdivider');
+
+    if (titleEl) titleEl.textContent = title || 'Transaksi Berhasil';
+    if (text) {
+      if (msg) {
+        text.textContent = msg;
+      } else if (sale) {
+        text.textContent = 'Penjualan ' + rp(sale.total) + ' (' + sale.method + ') berhasil dicatat.';
+      } else {
+        text.textContent = 'Penjualan berhasil dicatat.';
+      }
+    }
+    if (againBtn) againBtn.hidden = !sale;
+    if (vDivider) vDivider.hidden = !sale;
+
+=======
   /* ---------- Popup Transaksi Berhasil ---------- */
   function openSuccessModal(sale) {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -481,6 +547,7 @@
     } else if (text) {
       text.textContent = 'Penjualan berhasil dicatat.';
     }
+>>>>>>> origin/development
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     var okBtn = $('#success-modal-ok');
@@ -494,6 +561,36 @@
     ui.saving = false;
   }
 
+<<<<<<< HEAD
+  var pendingDeleteAction = null;
+
+  function openDeleteModal(title, text, onConfirm) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var modal = $('#delete-modal');
+    if (!modal) {
+      if (onConfirm) onConfirm();
+      return;
+    }
+    var titleEl = $('#delete-modal-title');
+    var textEl = $('#delete-modal-text');
+    if (titleEl) titleEl.textContent = title || 'Hapus?';
+    if (textEl) textEl.textContent = text || 'Apakah Anda yakin ingin menghapus ini?';
+    pendingDeleteAction = onConfirm;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var confirmBtn = $('#delete-modal-confirm');
+    if (confirmBtn) confirmBtn.focus();
+  }
+
+  function closeDeleteModal() {
+    var modal = $('#delete-modal');
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = '';
+    pendingDeleteAction = null;
+  }
+
+=======
+>>>>>>> origin/development
   function recordAgain() {
     closeSuccessModal();
     if (ui.tab !== 'sales' || ui.lastPicking) {
@@ -592,16 +689,23 @@
     list.innerHTML = db.categories.map(function (cat) {
       var count = db.products.filter(function (p) { return p.category === cat; }).length;
       var countText = count > 0 ? count + ' produk' : 'Belum ada produk';
+<<<<<<< HEAD
+=======
       var isArmed = uiCategoryDeleteArmed === cat;
       var fallback = db.categories.filter(function (x) { return x !== cat; })[0] || '';
+>>>>>>> origin/development
       return '<div class="p-gutter-md flex items-center justify-between gap-gutter-sm">' +
         '<div class="flex flex-col min-w-0"><span class="text-title-md truncate">' + esc(cat) + '</span>' +
         '<span class="text-body-md text-on-surface-variant tabular-nums">' + countText + '</span></div>' +
         '<div class="flex items-center gap-gutter-xs shrink-0">' +
         '<button type="button" data-edit-cat="' + esc(cat) + '" aria-label="Ubah ' + esc(cat) + '" class="inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-md">' + icon('edit', 'w-4 h-4') + '<span>Ubah</span></button>' +
+<<<<<<< HEAD
+        '<button type="button" data-del-cat="' + esc(cat) + '" aria-label="Hapus ' + esc(cat) + '" class="inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-full bg-error-container text-on-error-container text-label-md">Hapus</button></div></div>';
+=======
         '<button type="button" data-del-cat="' + esc(cat) + '" aria-label="Hapus ' + esc(cat) + '" class="inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-full bg-error-container text-on-error-container text-label-md">' +
         (isArmed ? (count > 0 ? 'Yakin hapus? (ke ' + esc(fallback) + ')' : 'Yakin hapus?') : 'Hapus') +
         '</button></div></div>';
+>>>>>>> origin/development
     }).join('');
   }
 
@@ -668,6 +772,29 @@
     if (db.categories.length <= 1) {
       $('#category-error').textContent = 'Minimal harus ada 1 kategori.';
       $('#category-error').hidden = false;
+<<<<<<< HEAD
+      return;
+    }
+    var count = db.products.filter(function (p) { return p.category === cat; }).length;
+    var fallback = db.categories.filter(function (x) { return x !== cat; })[0] || '';
+    var text = count > 0
+      ? 'Apakah Anda yakin ingin menghapus kategori "' + cat + '"? ' + count + ' produk akan dipindahkan ke kategori "' + fallback + '".'
+      : 'Apakah Anda yakin ingin menghapus kategori "' + cat + '"?';
+
+    openDeleteModal('Hapus Kategori?', text, function () {
+      db.categories = db.categories.filter(function (c) { return c !== cat; });
+      db.products.forEach(function (p) {
+        if (p.category === cat) p.category = fallback;
+      });
+      if (ui.category === cat) ui.category = 'Semua';
+      save();
+      renderCategories();
+      renderCategoryChips();
+      renderProducts();
+      if (ui.tab === 'sales') renderSales();
+      openSuccessModal(null, 'Berhasil Dihapus', 'Kategori "' + cat + '" berhasil dihapus.');
+    });
+=======
       uiCategoryDeleteArmed = null;
       return;
     }
@@ -688,6 +815,7 @@
     renderCategoryChips();
     renderProducts();
     if (ui.tab === 'sales') renderSales();
+>>>>>>> origin/development
   }
 
   function saveProduct() {
@@ -723,9 +851,20 @@
     $('#store-address').textContent = db.store.address || 'Nama belum diisi';
     $$('[data-setting]').forEach(function (el) { setSwitch(el, db.settings[el.dataset.setting]); });
     $$('[data-method-switch]').forEach(function (el) { setSwitch(el, db.settings.methods[el.dataset.methodSwitch]); });
+<<<<<<< HEAD
+    var hdDesc = $('#ui-style-desc');
+    if (hdDesc) {
+      var hdOn = db.settings ? db.settings.hdMode !== false : (localStorage.getItem('rekit_ui_style') !== 'plain');
+      hdDesc.textContent = hdOn ? 'HD aktif · efek blur & animasi penuh' : 'Normal aktif · tanpa blur & lebih ringan';
+    }
+    var subSettings = $('#stock-sub-settings');
+    if (subSettings) subSettings.hidden = !db.settings.useStock;
+    var names = { Cash: 'Cash', QRIS: 'QRIS', Transfer: 'Transfer Bank' };
+=======
     var subSettings = $('#stock-sub-settings');
     if (subSettings) subSettings.hidden = !db.settings.useStock;
     var names = { Tunai: 'Tunai', QRIS: 'QRIS', Transfer: 'Transfer Bank' };
+>>>>>>> origin/development
     $('#methods-desc').textContent = Object.keys(names).filter(function (m) { return db.settings.methods[m]; }).map(function (m) { return names[m]; }).join(', ');
     var t = 'Belum pernah dicadangkan';
     if (db.lastBackup) {
@@ -955,12 +1094,35 @@
   if (successAgainBtn) successAgainBtn.addEventListener('click', recordAgain);
   var successOkBtn = $('#success-modal-ok');
   if (successOkBtn) successOkBtn.addEventListener('click', closeSuccessModal);
+<<<<<<< HEAD
+  var deleteCancelBtn = $('#delete-modal-cancel');
+  if (deleteCancelBtn) deleteCancelBtn.addEventListener('click', closeDeleteModal);
+  var deleteConfirmBtn = $('#delete-modal-confirm');
+  if (deleteConfirmBtn) {
+    deleteConfirmBtn.addEventListener('click', function () {
+      var action = pendingDeleteAction;
+      closeDeleteModal();
+      if (action) action();
+    });
+  }
+  $('#add-btn').addEventListener('click', function () { openProduct(null); });
+  $('#product-form').addEventListener('submit', function (e) { e.preventDefault(); saveProduct(); });
+  $('#delete-btn').addEventListener('click', function () {
+    var p = product(ui.editId);
+    var pName = p ? p.name : 'produk ini';
+    openDeleteModal('Hapus Produk?', 'Apakah Anda yakin ingin menghapus "' + pName + '"?', function () {
+      db.products = db.products.filter(function (x) { return x.id !== ui.editId; });
+      clampCart(); save(); closeSheets(); renderProducts();
+      openSuccessModal(null, 'Berhasil Dihapus', 'Produk "' + pName + '" berhasil dihapus.');
+    });
+=======
   $('#add-btn').addEventListener('click', function () { openProduct(null); });
   $('#product-form').addEventListener('submit', function (e) { e.preventDefault(); saveProduct(); });
   $('#delete-btn').addEventListener('click', function () {
     if (!ui.deleteArmed) { ui.deleteArmed = true; this.textContent = 'Yakin hapus?'; return; }
     db.products = db.products.filter(function (p) { return p.id !== ui.editId; });
     clampCart(); save(); closeSheets(); renderProducts();
+>>>>>>> origin/development
   });
   $('#methods-row').addEventListener('click', function () { openSheet('#methods-sheet'); });
   $('#edit-profile-btn').addEventListener('click', function () {
@@ -980,6 +1142,11 @@
 
   // Tombol kembali Android. Mengembalikan true bila sudah ditangani di sini.
   window.rekitBack = function () {
+<<<<<<< HEAD
+    var dm = $('#delete-modal');
+    if (dm && !dm.hidden) { closeDeleteModal(); return true; }
+=======
+>>>>>>> origin/development
     var sm = $('#success-modal');
     if (sm && !sm.hidden) { closeSuccessModal(); return true; }
     if ($$('.sheet').some(function (s) { return !s.hidden; })) { if (!ui.saving) closeSheets(); return true; }
